@@ -13,7 +13,7 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 | Li-ion (1 cell) supply | - | - | not started |
 
 Branches: phases 1 and 2 on `phase-1-usb-c-pd`; phases 3 to 5 together on `phase-3-5-usb-c-pd`, because the user released
-them in one go ("yes, go, design it and build it", 2026-12-25). Nothing is merged into `main` yet.
+them in one go ("yes, go, design it and build it", 2026-12-25). Both merged into `main` (fast-forward) on 2026-12-25, at the user's request.
 
 ## Requirements
 | # | Requirement | Basis |

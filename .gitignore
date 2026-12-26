@@ -1,0 +1,10 @@
+.claude/worktrees/
+scratch/
+hw/out/tmp/
+__pycache__/
+*.kicad_prl
+boards/*/hw/out/fp.*
+boards/*/hw/out/r.png
+boards/*/hw/out/r3.png
+boards/*/hw/out/combo.png
+boards/*/hw/out/check.png

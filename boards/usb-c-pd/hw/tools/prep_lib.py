@@ -35,7 +35,9 @@ tb = parse(open(KF + "TerminalBlock_Phoenix.pretty/TerminalBlock_Phoenix_MKDS-1,
 xh = parse(open(KF + "Connector_JST.pretty/JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical.kicad_mod").read())
 tb[1] = "OUT_XH4_or_TB4_5.08"
 tb[:] = [e for e in tb if not (isinstance(e, list) and e[0] in ("descr", "tags"))]
+for p in findall(tb, "pad"): find(p, "drill")[1] = 1.6      # generic terminals: pins up to 0.8 x 1.2 (DORABO DB128V / DB129VG drawings: hole 1.6 / 1.7)
 for p in findall(xh, "pad"):
+    find(p, "drill")[1] = 1.0                               # JST: 0.9 +0.1 / 0, larger in hard board; JLCPCB finishes 0.08 smaller at worst
     at = find(p, "at"); at[1], at[2] = round(float(at[1]) + DX, 3), round(float(at[2]) + DY, 3); tb.append(p)
 for g in xh:
     if isinstance(g, list) and g[0] in ("fp_line", "fp_rect") and find(g, "layer")[1] in ("F.Fab", "F.SilkS"):

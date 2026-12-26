@@ -6,7 +6,7 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 ## Where things stand (2026-12-25)
 | Board | Folder | Phase | Status |
 |---|---|---|---|
-| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, review round 1 without blockers, **ready for user review**. Open before ordering: fit of a real Waveshare module |
+| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, review round 2 (five reviewers) without blockers, its 16 findings changed. Open before ordering: fit of a real Waveshare module |
 | Barrel jack supply | - | - | not started |
 | 24 V supply | - | - | not started |
 | 5 V USB supply | - | - | not started |
@@ -14,6 +14,7 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 
 Branches: phases 1 and 2 on `phase-1-usb-c-pd`; phases 3 to 5 together on `phase-3-5-usb-c-pd`, because the user released
 them in one go ("yes, go, design it and build it", 2026-12-25). Both merged into `main` (fast-forward) on 2026-12-25, at the user's request.
+Review round 2 and its changes: branch `review-round-2-usb-c-pd`.
 
 ## Requirements
 | # | Requirement | Basis |
@@ -49,4 +50,5 @@ them in one go ("yes, go, design it and build it", 2026-12-25). Both merged into
 | `AGENTS.md` (`CLAUDE.md` links to it) | project rules; section 5 differs from the other hardware repos |
 | `boards/<name>/README.md` | design record of one board |
 | `boards/<name>/hw/` | generated KiCad files, `tools/` = generators, `lib/` = module footprints, `out/` = results |
+| `docs/reviews/<name>/` | reviewers' reports |
 | `docker/` | KiCad 10 container, copied from an earlier project on 2026-12-25 |

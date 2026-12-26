@@ -11,7 +11,7 @@ nx, ny = int(W/G), int(H/G); LAY = (pcbnew.F_Cu, pcbnew.B_Cu)
 pads = {(f.GetReference(), p.GetNumber(), i): p for f in b.GetFootprints() for i, p in enumerate(f.Pads())}
 def solve(net, src, dst, jst=False):
     pick = lambda hs: (min if jst else max)(hs, key=lambda h: h[1])
-    """src / dst: {(ref, pad): ampere}. Current of a pad number is shared by the holes of the module's row; J1: one hole pattern, terminal (T, larger pad) or JST."""
+    """Largest drop between any source and any sink hole. src / dst: {(ref, pad): ampere}. Current of a pad number is shared by the holes of the module's row; J1: one hole pattern, terminal (T, larger pad) or JST."""
     cu = np.zeros((2, ny, nx), bool); zs = [[z.GetFilledPolysList(l) for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() == "/" + net and z.GetLayer() == l] for l in LAY]
     X, Y = OX + (np.arange(nx)+.5)*G, OY + (np.arange(ny)+.5)*G
     for l in (0, 1):
@@ -29,15 +29,14 @@ def solve(net, src, dst, jst=False):
     for k, p in items:
         c = p.GetPosition(); r = (min(p.GetSize().x, p.GetSize().y) if k[0] != "via" else p.GetWidth(pcbnew.F_Cu))/2e6
         disc = (X[None, :] - c.x/1e6)**2 + (Y[:, None] - c.y/1e6)**2 <= r*r; cu[:, disc] = True; group[:, disc] = ng
-        at.setdefault(k[:2], []).append((ng, r)); ng += 1
+        at.setdefault(k[:2], []).append((ng, r, c.y)); ng += 1
     idx = -np.ones(cu.shape, int); idx[group >= 0] = group[group >= 0]; free = cu & (group < 0); idx[free] = ng + np.arange(free.sum()); n = ng + int(free.sum())
     I = np.zeros(n)
+    def used(k):                                                      # holes that carry the current: J1 one pattern, U1 the header pin only (larger y), without the optional wire
+        return [pick(at[k])] if k[0] == "J1" else [max(at[k], key=lambda h: h[2])] if k[0] == "U1" else at[k]
     for spec, s in ((src, 1), (dst, -1)):
         for k, a in spec.items():
-            hs = at[k]
-            if k[0] == "J1": hs = [pick(hs)]
-            if k[0] == "U1": hs = hs[:1]                              # header pin only, without the optional wire
-            for g, _ in hs: I[g] += s*a/len(hs)
+            for g, *_ in used(k): I[g] += s*a/len(used(k))
     e = [(idx[:, :, :-1], idx[:, :, 1:]), (idx[:, :-1, :], idx[:, 1:, :])]
     a = np.concatenate([x.ravel() for x, _ in e]); c = np.concatenate([y.ravel() for _, y in e]); ok = (a >= 0) & (c >= 0) & (a != c); a, c = a[ok], c[ok]
     deg = np.bincount(a, minlength=n) + np.bincount(c, minlength=n); live = deg > 0
@@ -50,8 +49,8 @@ def solve(net, src, dst, jst=False):
     assert np.abs(r).max() < 1e-4, (net, "not solved, open copper?", np.abs(r).max())
     J = np.abs(v[a]-v[c])/G                                          # A per mm width
     far = np.ones(len(a), bool); far[(a < ng) | (c < ng)] = False
-    vs = [v[g] for k in src for g, _ in (at[k][:1] if k[0] == "U1" else [pick(at[k])] if k[0] == "J1" else at[k])]; vd = [v[pick(at[k])[0]] if k[0] == "J1" else np.mean([v[g] for g, _ in at[k]]) for k in dst]
-    return (np.mean(vs) - np.mean(vd))*RS*1000, np.percentile(J[far], 99.9), n
+    vs, vd = ([v[g] for k in spec for g, *_ in used(k)] for spec in (src, dst))
+    return (max(vs) - min(vd))*RS*1000, np.percentile(J[far], 99.9), n
 Iin = 2.25
 CASES = {"VIN": ("VIN", {("U1", "3"): Iin}, {("U2", "1"): Iin*.6, ("U3", "1"): Iin*.4}), "5V": ("5V", {("U2", "3"): 3}, {("J1", "1"): 3}), "3V3": ("3V3", {("U3", "3"): 3}, {("J1", "4"): 3}),
          "GND-IN": ("GND", {("U2", "2"): Iin*.6, ("U3", "2"): Iin*.4}, {("U1", "4"): Iin}), "GND-OUT": ("GND", {("J1", "2"): 3, ("J1", "3"): 3}, {("U2", "4"): 3, ("U3", "4"): 3}),

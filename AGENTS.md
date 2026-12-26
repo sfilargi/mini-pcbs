@@ -96,26 +96,20 @@ docs in the same change.
 - Programming / debug header and test pads unpopulated unless decided otherwise.
 
 ## 7. Reviews
-- Review round = three independent subagents run in parallel, given the files and datasheets, not conclusions
-  (method from an earlier project, review rounds 1–10, 2026-11):
-  1. schematic + functionality + docs: every pin against its datasheet; every operating case (MCU in reset /
-     unpowered, brown-out, cell insertion, start-up); README circuit statements and `FIRMWARE.md` against the
-     hardware; netlist matches `design.py`, ERC clean;
-  2. PCB layout + EMC: placement / assembly, power paths, planes, RF / SI, decoupling, silkscreen; clearances
-     measured on real pad / track shapes (pcbnew `TransformShapeToPolygon` / shapely), not bounding boxes;
-  3. BOM / CPL / fab: correctness, stock for the board count, maximise basic parts; gerbers / drills re-exported
-     in scratch and compared file by file with the fab set (drill hits vs board holes, zip vs folder, fresh DRC);
-     every CPL row pad by pad against JLC's footprint for its LCSC number at the CPL rotation; manufacturability
-     minima measured on the board against JLC's published capabilities.
+- Review round = the five reviewers of `~/agents/tasks/pcb-review.md`, run in parallel with their own prompt files: layout / EMI,
+  parts / footprints / fab outputs, schematic / docs, traces / stackup, Basic-part substitutions. That file wins over this section.
+  (Replaces the three reviewers of the source file; user, 2026-12-25.)
+- The project brief tells them that section 5 applies: no assembly, so JLC-assembly checks are done on the real parts instead.
+- Reports are committed unchanged to `docs/reviews/<board>/`; the merged findings go into the board's README.
 - Every reviewer prompt:
-  - read-only on the repo; scratch under a gitignored folder per reviewer and round; earlier rounds' scratch and
+  - read-only on the repo; scratch in a folder outside the repo per reviewer and round; earlier rounds' scratch and
     datasheets may be reused, every comparison is redone on the current files;
   - "full, fresh: look for anything earlier rounds missed";
   - "already known (do not re-report unless wrong or worse)": the previous round's findings, and the README's
     accepted-without-change items;
   - what changed since the last round (e.g. `git diff HEAD`);
-  - report: verdict first (anything that should stop the order?), then findings by severity (blocker /
-    should-fix / minor / note), each with location, measured numbers, source and VERIFIED or SUSPECTED; then
+  - report: verdict first (anything that should stop the order?), then findings by severity (MUST-FIX /
+    SHOULD-FIX / NOTE), each with location, measured numbers, source and VERIFIED or SUSPECTED; then
     what was checked and found fine, and what could not be checked; no generic advice.
 - Second opinion on request: Codex (`codex exec --ephemeral -C <repo> -o report.md - < prompt.md`) with the same
   prompt rules; a `git stash create` snapshot before and a diff after confirm the tree was not touched.

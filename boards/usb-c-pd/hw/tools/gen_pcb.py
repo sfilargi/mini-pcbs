@@ -23,6 +23,7 @@ E, k = pcbnew.Edge_Cuts, RC * (1 - math.sqrt(0.5))
 for a, c in (((RC, 0), (W-RC, 0)), ((W, RC), (W, H-RC)), ((W-RC, H), (RC, H)), ((0, H-RC), (0, RC))): shape(E, 0.1, a, c)
 for a, c, m in (((0, RC), (RC, 0), (k, k)), ((W-RC, 0), (W, RC), (W-k, k)), ((W, H-RC), (W-RC, H), (W-k, H-k)), ((RC, H), (0, H-RC), (k, H-k))): shape(E, 0.1, a, c, arc=m)
 
+WIDE = {("D1", "1"), ("D1", "2"), ("R1", "1"), ("R1", "2"), ("U3", "3"), ("J1", "1")}      # hand-soldered beside another rail: a bridge would put VIN on 3V3
 for c in design.COMPONENTS:
     lib, name = c["fp"].split(":"); x, y, rot = PLACE[c["ref"]]
     f = pcbnew.FootprintLoad(f"lib/{lib}.pretty", name); f.SetFPID(pcbnew.LIB_ID(lib, name))
@@ -31,6 +32,7 @@ for c in design.COMPONENTS:
     if c["mpn"]:
         f.SetField("MPN", c["mpn"]); [q.SetVisible(False) for q in f.GetFields() if q.GetName() == "MPN"]
     for p in f.Pads():
+        if (c["ref"], p.GetNumber()) in WIDE: p.SetLocalClearance(mm(0.6))
         n = c["pins"].get(p.GetNumber())
         if n: p.SetNet(nets[n])
         if c["ref"] == "U1" and n == "GND": p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)      # solid, but on the bottom only (area "U1 ground" below)
@@ -103,7 +105,7 @@ txt("TB", 32.4, 20.7, 1.0, BS, rot=90)
 for x, v in ((0.5, "U2 5V OUT"), (17.5, "U3 3.3V OUT")):
     txt(v, x+8, 29.4, 1.0, BS); txt("+", x+1.8, 29.4, 1.4, BS); txt("-", x+14.2, 29.4, 1.4, BS)
     txt("IN", x+8, 51.6, 1.0, BS); txt("+", x+4.5, 51.6, 1.4, BS); txt("-", x+11.5, 51.6, 1.4, BS)
-txt("K", 22.5, 19.1, 1.0); txt("-", 28.3, 22.9, 1.2)
+txt("K", 22.5, 19.1, 1.0); txt("-", 28.0, 22.9, 1.2)
 txt("USB-C PD SUPPLY", 17, 34.5, 1.8, BS); txt("5V 3A + 3.3V 3A MAX", 17, 38.0, 1.3, BS); txt("mini-pcbs  rev A  2026-12", 17, 41.0, 1.0, BS)
 txt("OUTPUT: FIT JST OR TERMINAL", 17, 44.0, 1.0, BS)
 b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())

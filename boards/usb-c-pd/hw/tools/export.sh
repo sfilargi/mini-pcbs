@@ -18,8 +18,8 @@ NAME = {"U2": "Waveshare buck, 5V", "U3": "Waveshare buck, 3.3V", "D1": "zener d
 rows = [(c["ref"], 1, NAME.get(c["ref"], c["value"]), c["mpn"], SHOP[c["ref"]]) for c in design.COMPONENTS if c["ref"] != "J1"]
 rows += [("J1 option A", 1, "JST XH header, 4-pin", "B4B-XH-A", "fit A or B, not both"), ("option A cable", 1, "JST XH housing, 4-pin", "XHP-4", "or a ready-made XH-4 cable with AWG 22 wire"),
          ("option A cable", 4, "JST XH contact", "SXH-001T-P0.6", "plus spares; AWG 22 wire for 3 A; needs a crimping tool"),
-         ("J1 option B", 1, "screw terminal, 4-way, 5.08 mm", "Phoenix 1715747 (MKDS 1,5/4-5,08)", "or any with 3 A or more and at most 5.6 mm of body behind the pins")]
-rows += [("-", 1, "pin header 2.54 mm, 1x40, break to length", "", "24 pins used: U1 3 + 1, U2 and U3 6 + 4 single pins each"), ("-", 2, "screw M2.5 x 10 with nut, spacer 2.5 mm long", "", "holds U1 and the board")]
+         ("J1 option B", 1, "screw terminal, 4-way, 5.08 mm", "Phoenix 1715747 (MKDS 1,5/4-5,08)", "or any with 3 A or more, pins up to 0.8 x 1.2 mm, at most 5.6 mm of body behind the pins, such as DORABO DB128V-5.08-4P. Cut off the small tab on the end beside LED1 if it is in the way")]
+rows += [("-", 1, "pin header 2.54 mm, 1x40, break to length", "", "24 pins used: U1 3 + 1, U2 and U3 6 + 4 single pins each"), ("-", 2, "screw M2.5 x 10 with nut, spacer 2.5 mm long", "", "holds U1 and the board. If M2.5 does not pass U1 freely: M2 with washers")]
 csv.writer(open("out/fab/parts.csv", "w", newline="")).writerows([("Ref", "Qty", "Part", "Part number", "Where / note")] + rows)
 print(len(fs), "fab files:", ", ".join(map(os.path.basename, fs)))
 E

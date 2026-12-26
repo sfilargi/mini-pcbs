@@ -9,14 +9,14 @@ USB-C Power Delivery in, 5 V and 3.3 V out. Family requirements, connector pinou
 | 2 | Floorplan | approved 2026-12-25 ("yes, go, design it and build it"), mounting at the USB end only included |
 | 3 | Schematic | done 2026-12-25, for user review: netlist OK, ERC 0 |
 | 4 | PCB layout | done 2026-12-25, for user review: DRC 0 / 0 / parity 0, copper check OK |
-| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: fixes in. Round 2: 0 MUST-FIX, 4 SHOULD-FIX open |
+| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: fixes in. Round 2 (five reviewers): 0 MUST-FIX, all 16 findings changed |
 | 7 | First board: measurements | open |
 
 (No firmware, so no phase 6.)
 
 ## Block diagram
 ```
-USB-C charger ─ U1 Adafruit 5807 ─ VIN (5 / 9 / 15 V) ┬─ U2 Waveshare, 5 V mode ─── 5V  ─┬─ J1: JST XH 4-pin or
+USB-C charger ─ U1 Adafruit 5807 ─ VIN (5/9/12/15 V)  ┬─ U2 Waveshare, 5 V mode ─── 5V  ─┬─ J1: JST XH 4-pin or
                 (HUSB238, jumpers)                    ├─ U3 Waveshare, 3.3 V mode ─ 3V3 ─┼─     screw terminal 4-way
                                                       └─ D1 zener + R1 + LED1 "PD OK"
 ```
@@ -25,12 +25,12 @@ USB-C charger ─ U1 Adafruit 5807 ─ VIN (5 / 9 / 15 V) ┬─ U2 Waveshare, 5
 | Ref | Part | Source | Key figures |
 |---|---|---|---|
 | U1 | Adafruit 5807, HUSB238 breakout | adafruit.com/product/5807, $5.95, in stock | 5-20 V, jumpers; V+ and GND on the 2.54 mm header |
-| U2, U3 | Waveshare DC5-36-TO-DC3V3-5, SKU 29035, **without** header and terminal | waveshare.com, $2.99 (29036, with header and terminal: $3.49) | 5 V mode: 6-36 V in. 3.3 V mode: 5-36 V in. 0-4 A, extra cooling recommended above 3 A. 90 % efficiency (conditions not stated) |
+| U2, U3 | Waveshare DC5-36-TO-DC3V3-5, SKU 29035, **without** header and terminal | waveshare.com, $2.99, stock not stated on the page (29036, with header and terminal soldered on: $3.49, not a replacement) | 5 V mode: 6-36 V in. 3.3 V mode: 5-36 V in. 0-4 A, extra cooling recommended above 3 A. 90 % efficiency (conditions not stated) |
 | J1 | JST XH, 4-pin, B4B-XH-A | any | 3 A, AWG 22 (JST eXH) |
-| or J1 | screw terminal, 4-way, 5.08 mm (footprint: Phoenix MKDS 1,5/4-5,08) | any | rating of the bought part must be 3 A or more |
+| or J1 | screw terminal, 4-way, 5.08 mm (footprint: Phoenix MKDS 1,5/4-5,08) | any | 3 A or more, pins up to 0.8 x 1.2 mm (hole 1.6), at most 5.6 mm of body behind the pins. The end tab of some makers (0.6 mm, e.g. DORABO DB128V) can touch LED1: cut it off |
 | D1 | zener 1N5232B, 5.6 V, 0.5 W, axial | any | 5.6 V at 20 mA, 5 uA at 3 V (Vishay 85588) |
 | LED1 | LED 3 mm, PD OK, standard red or yellow | any | about 2 V. Pure green, blue and white need about 3 V and stay dim at 9 V |
-| R1 | resistor, 1/4 W axial, upright | any | 680 ohm: LED about 2 mA at 9 V, 11 mA at 15 V, 18 mA and 0.22 W at 20 V (own calculation, LED 2 V) |
+| R1 | resistor, 1/4 W axial, upright | any | 680 ohm: LED about 2 mA at 9 V, 11 mA at 15 V, 18 mA and 0.22 W at 20 V (own calculation, LED 2 V). If U1 is ever set to 20 V: 1 k, because the worst case is 0.28 W |
 
 No extra capacitors: U1 has 3 x 4.7 uF on its output, U2 / U3 have 11 uF in and 122 uF out each (makers' schematics).
 
@@ -65,7 +65,7 @@ For phone chargers with 9 V and less than 2.25 A use the "1A" jumper.
 
 ### With 5 V only
 - 3V3 works. Waveshare asks for 5 V in; the regulator chip itself for 4.5 V (MP9447 datasheet), so a charger that sags a little is fine.
-- 5V is **not** regulated: U2 needs 6 V. Expect about 4.5 to 4.9 V. PD OK stays dark.
+- 5V is **not** regulated: U2 needs 6 V. Expect about 4.3 to 4.9 V, depending on load and charger (reviewer's calculation). PD OK stays dark.
 - U2 cannot be switched off: the module has no enable pin (Waveshare schematic).
 
 PD OK: 5.6 V zener + LED, so dark at 5 V and lit at 9 V or more.
@@ -78,6 +78,9 @@ PD OK: 5.6 V zener + LED, so dark at 5 V and lit at 9 V or more.
 - **Cable:** 5V, GND, GND, 3V3 is symmetrical. A cable wired crosswise swaps 5 V and 3.3 V: check it before use.
 - **Accepted single fault:** if the 0 ohm link on U2 / U3 opens, the full input voltage (up to 15 V) appears on that rail. The module has
   no protection against it. Hence assembly step 3.
+- **Overload:** each rail can deliver 6 to 8 A before the module limits it (MP9447 datasheet: 6 A min, 8 A typ), a 15 V charger can feed that.
+  J1 with JST and AWG 22 is good for 3 A. Put a 3 A fuse in the load cable if the load can fail that way.
+- **Both GND wires** must be connected when the two rails together carry more than 3 A.
 
 ### U2, U3 output voltage
 Factory setting is 5 V. For U3 move the 0 ohm resistor to the "3.3V" side (Waveshare wiki). **Measure each module
@@ -133,41 +136,49 @@ ERC 0. ERC cannot see: the jumpers on U1 and the output setting of U2 / U3.
 - Ground pads have thermal spokes. U1 ground is solid, on the bottom only. Power areas join their pads solidly.
 - No copper within 2.9 mm of the two screws.
 - Two thin tracks for the PD OK light (0.5 mm).
+- 0.3 mm between areas; **0.6 mm around the pads of D1, R1, U3 pin 3 and J1 pin 1**: hand-soldered beside another rail, a bridge there could put 15 V on 3V3.
+- J1 holes: terminal 1.6 mm (DORABO drawings ask 1.6 to 1.7), JST 1.0 mm (JST: 0.9 +0.1 / 0, larger in hard board; JLCPCB tolerance +0.13 / -0.08).
 
 `checks.py` solves the real copper on a 0.2 mm grid, 1 oz, about 75 C (own calculation):
 
 | Path | Load | Drop | Highest load (99.9 % of the copper is below) |
 |---|---|---|---|
-| VIN, U1 to U2 + U3 | 2.25 A | 15 mV | 1.2 A per mm width |
-| 5V, U2 to J1 | 3 A | 14 mV | 1.5 |
-| 3V3, U3 to J1 | 3 A | 10 mV | 1.3 |
+| VIN, U1 to U2 + U3 | 2.25 A | 17 mV | 1.5 A per mm width |
+| 5V, U2 to J1 | 3 A | 15 mV | 1.5 |
+| 3V3, U3 to J1 | 3 A | 12 mV | 1.6 |
 | Ground, inputs to U1 | 2.25 A | 3 mV | 0.5 |
-| Ground, J1 to outputs | 6 A | 8 mV | 1.3 |
-| Ground, everything at once | 6 A + 2.25 A | 4 mV | 1.3 |
+| Ground, J1 to outputs | 6 A | 10 mV | 1.4 |
+| Ground, everything at once | 6 A + 2.25 A | 11 mV | 1.4 |
 
-Worse of the two J1 options (terminal, JST).
+Worse of the two J1 options (terminal, JST); drop between the two holes that differ most.
 
 ## Phase 5: ordering
 Upload `hw/out/fab/usb-c-pd-gerbers.zip`. 2 layers, FR4, 1.6 mm, 1 oz, any colour, lead-free HASL. No assembly service.
-Measured in review round 1; smallest values on the board against JLCPCB's limits (jlcpcb.com/capabilities/pcb-capabilities, 2026-12-25): spacing 0.30 mm (0.10),
+Measured in review rounds 1 and 2; smallest values on the board against JLCPCB's limits (jlcpcb.com/capabilities/pcb-capabilities, 2026-12-25): spacing 0.30 mm (0.10),
 copper to via hole 0.50 (0.20), to pad hole 0.65 (0.28), copper to edge 0.50 (0.20), via ring 0.20 (0.18), text 1.0 / 0.15 (same).
 
 Parts: `hw/out/fab/parts.csv`. **Before ordering:** print `hw/out/print-1to1.pdf` at 100 % (the board must measure 34.0 mm),
 lay a real Waveshare module on it and compare the holes.
 
 ## Assembly
-1. U1 jumpers: cut "5V", bridge "15V"; cut "1A", bridge "2A".
+1. U1 jumpers: cut "5V", bridge "15V"; cut "1A", bridge "2A". Check with a meter that the two cuts are open
+   and the two bridges closed: an open "15V" bridge requests 20 V, an uncut "1A" stays at 1.25 A, and neither shows on PD OK.
 2. U3: move the 0 ohm resistor from "5V" to "3.3V". Mark the module. U2 stays as delivered.
 3. Test U2 and U3 alone, before anything is connected to them: first at **6.0 V with the current limited** (0.2 A), then at 15 V.
    A bad joint at the 0 ohm link puts the input voltage on the output; press lightly on the link while measuring.
    Good: U2 4.92 to 5.24 V, U3 3.22 to 3.42 V (reviewer's calculation from Waveshare's schematic values).
+   These hold without load; under load at 15 V up to 5.30 and 3.47 V is normal (same source).
 4. Solder R1, D1 (upright, ring at the bottom, at "K"), LED1 (short leg in the square pad, at "-").
-5. Screw U1 down with 2.5 mm spacers and put its 3 + 1 pins in, then solder them. GND of U1 needs a hot iron with a wide tip.
+5. Screw U1 down with 2.5 mm spacers and put its 3 + 1 pins in, then solder them.
+   If M2.5 does not pass U1 freely (its holes are 2.5 mm), use M2 with washers. The GND pins of U1, U2 and U3 need a hot iron with a wide tip.
 6. U2, U3: one 6-pin strip and four single pins each. Put the pins in the board, the module on
    top, then solder. Keep "+" on the "+" side: IN at the far end, OUT towards J1.
 7. J1: JST **or** screw terminal. From the LED side: **5V, GND, GND, 3V3**. On the back: column "JST" or "TB" (terminal).
 8. Optional for more than 2 A in: short wires through the two extra holes V+ and GND of U1.
-9. First power-up without load: PD OK on, then measure J1 before connecting anything.
+9. Before power: no short (meter does not beep) between V+ and GND, V+ and 5V, V+ and 3V3, 5V and 3V3, and from each rail to GND. A beep of a moment
+   is only the capacitors charging.
+10. First power-up without load: PD OK on. V+ to GND at the extra holes of U1: about 15 V with a charger that offers 15 V at 2.25 A or more;
+    about 20 V means the "15V" bridge is open. Then measure J1 before connecting anything.
 
 ## Decisions
 | # | Date | Decision | Reason |
@@ -177,7 +188,7 @@ lay a real Waveshare module on it and compare the holes.
 | D6 | 2026-12-25 | JST and screw terminal are one part (J1) with both hole patterns | Same pin order by construction; no overlapping parts |
 | D5 | 2026-12-25 | No holes for D- and D+ of U1 | Not used. VIN passes there, so that the ground of U1 has a direct way to U2 |
 | D4 | 2026-12-25 | No LEDs for 5V and 3V3 | Size; PD OK is the one that tells something the user cannot see otherwise |
-| D3 | 2026-12-25 | No fuse on this board | Charger limits the current. The other inputs need one |
+| D3 | 2026-12-25 | No fuse on this board | The charger limits the input current. The outputs are limited only by the modules (6 to 8 A), see "Limits in use". The other inputs need one |
 
 ## Cannot be closed without hardware
 - Fit of the Waveshare holes.
@@ -208,21 +219,22 @@ The five reviewers of `~/agents/tasks/pcb-review.md`, at the user's request. Rep
 call "beside this file" was not kept). **Nothing stops the order: 0 MUST-FIX.** No Basic-part substitution applies: no assembly, and all
 JLCPCB Basic parts are SMD. Round 1 changes are all in place; what is still imperfect in them is listed here.
 
-L = layout, P = parts, S = schematic, T = traces, B = Basic substitutions. **All rows are open: nothing is changed yet.**
+L = layout, P = parts, S = schematic, T = traces, B = Basic substitutions. All 16 were changed on 2026-12-25 (user: "yes").
+The cited figures for rows 1, 2, 4 and 5 were first re-read in the makers' documents.
 
-| # | Severity | Finding | Proposed change | By |
+| # | Severity | Finding | Change | By |
 |---|---|---|---|---|
 | 1 | SHOULD | J1 terminal holes 1.3 mm: common generic 5.08 mm terminals (DB128V, DB128L, DB129VG) want 1.6 to 1.7 | drill 1.6 mm, pad stays 2.6 | B |
 | 2 | SHOULD (P), NOTE (T) | J1 JST holes 0.95 mm can finish at 0.87; JST wants 0.9 or more | drill 1.0 mm | P, T |
-| 3 | SHOULD | VIN (15 V) 0.30 mm from 3V3 at the hand-soldered pads of D1, U3 (also R1, JST 5V): a solder bridge puts 15 V on 3V3 | 0.6 mm at these pads; short check before first power | L |
+| 3 | SHOULD | VIN (15 V) 0.30 mm from 3V3 at the hand-soldered pads of D1, U3 (also R1, JST 5V): a solder bridge puts 15 V on 3V3 | 0.6 mm at these pads; short check before first power (step 9) | L |
 | 4 | SHOULD | Outputs are limited only by the modules (6 A min, 8 A typ), J1 with JST is good for 3 A. D3 gives the wrong reason | README: overload line, D3 reason | S |
-| 5 | NOTE | PD OK does not prove 15 V: open "15V" bridge gives 20 V, uncut "1A" is not noticed | README: measure V+ in step 9, check cuts in step 1 | S |
+| 5 | NOTE | PD OK does not prove 15 V: open "15V" bridge gives 20 V, uncut "1A" is not noticed | README: measure V+ in step 10, meter check in step 1 | S |
 | 6 | NOTE | Pass bands of step 3 hold without load only; under load up to 5.30 / 3.47 V | README | S |
 | 7 | NOTE | Both GND wires needed above 3 A in total | README | S |
 | 8 | NOTE | 5V rail on a 5 V charger: down to about 4.3 V at 3 A, not 4.5 | README | S |
 | 9 | NOTE | Block diagram omits 12 V | README | S |
 | 10 | NOTE | `checks.py` takes the terminal hole of U1 for ground, not the header pin (0.1 mV); combined ground case is an average, worst pair 9 to 12 mV; table rounding | `checks.py`, copper table | L, T |
-| 11 | NOTE | `mkpro.py` ring rule 0.15 mm is below JLCPCB's 0.18 for pads (board: 0.35) | rule 0.18 or more | T |
+| 11 | NOTE | `mkpro.py` ring rule 0.15 mm is below JLCPCB's 0.18 for pads (board: 0.35) | rule 0.20 | T |
 | 12 | NOTE | "-" of LED1 touches the pad by 0.05 mm | move 0.3 mm | P |
 | 13 | NOTE | M2.5 screw in U1's 2.5 mm holes may bind | `parts.csv`, step 5: else M2 with washers | P |
 | 14 | NOTE | GND pins of U2 / U3 are now harder to solder than those of U1 | README step 5 / 6 | L |
@@ -230,6 +242,9 @@ L = layout, P = parts, S = schematic, T = traces, B = Basic substitutions. **All
 | 16 | NOTE | R1 0.28 W worst case if U1 is ever set to 20 V | README | B |
 
 Differences between reviewers: row 2 severity; highest current in one ground via 0.83 A (L) or 0.53 A (T), both harmless.
+
+Not re-reviewed: the changes above. Checked after them: build (ERC 0, DRC 0 / 0 / parity 0, copper check OK), gaps and drills measured on the
+new board (0.6 mm at the pads of row 3; 1.6 and 1.0 mm), 74 drill hits as before, pictures by eye. The order file is new: an older zip must not be used.
 
 ## Build
 From `boards/usb-c-pd/hw`: `./tools/build.sh` (under a minute). Library, schematic, netlist check, ERC, layout, DRC, copper check, pictures,
@@ -246,6 +261,7 @@ fab files. Must end with `BUILD OK`, ERC 0 and three zeros from DRC.
 - HUSB238 datasheet Rev 2.6, from en.hynetek.com/2421.html
 - waveshare.com/wiki/DC5-36-TO-DC3V3-5: page, dimension drawing, schematic
 - JST eXH datasheet: jst.com/wp-content/uploads/2021/01/eXH-new.pdf
-- MP9447 datasheet Rev 1.22 (read by the reviewer)
+- MP9447 datasheet Rev 1.22
+- DORABO drawings DB128V-5.08 and DB129VG-5.08 (LCSC C2915641, C2981774)
 - Vishay 1N5221 to 1N5267 datasheet: vishay.com/docs/85588/1n5221.pdf
 - pololu.com/product/2857, /2858; dfrobot.com/product-2599.html; adafruit.com/product/4654

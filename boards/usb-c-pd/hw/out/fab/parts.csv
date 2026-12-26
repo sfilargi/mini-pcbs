@@ -1,6 +1,6 @@
 Ref,Qty,Part,Part number,Where / note
 U1,1,Adafruit 5807,5807,adafruit.com/product/5807
-U2,1,"Waveshare buck, 5V",DC5-36-TO-DC3V3-5,waveshare.com SKU 29035 (version without header and terminal)
+U2,1,"Waveshare buck, 5V",DC5-36-TO-DC3V3-5,"waveshare.com SKU 29035, option SMD version (bare module, has the through holes). Not the option with header and terminal"
 U3,1,"Waveshare buck, 3.3V",DC5-36-TO-DC3V3-5,same as U2; move the 0 ohm resistor to 3.3V
 D1,1,"zener diode 5.6 V, axial",1N5232B,any 5.6 V 0.5 W zener
 R1,1,"resistor 680 ohm, 1/4 W, axial",,any
@@ -8,6 +8,6 @@ LED1,1,"LED 3 mm, red or yellow",,"standard red or yellow, about 2 V; blue, whit
 J1 option A,1,"JST XH header, 4-pin",B4B-XH-A,"fit A or B, not both"
 option A cable,1,"JST XH housing, 4-pin",XHP-4,or a ready-made XH-4 cable with AWG 22 wire
 option A cable,4,JST XH contact,SXH-001T-P0.6,plus spares; AWG 22 wire for 3 A; needs a crimping tool
-J1 option B,1,"screw terminal, 4-way, 5.08 mm","Phoenix 1715747 (MKDS 1,5/4-5,08)","or any with 3 A or more, pins up to 0.8 x 1.2 mm, at most 5.6 mm of body behind the pins, such as DORABO DB128V-5.08-4P. Cut off the small tab on the end beside LED1 if it is in the way"
+J1 option B,1,"screw terminal, 4-way, 5.08 mm","Phoenix 1715747 (MKDS 1,5/4-5,08)","or any with 3 A or more, pins up to 0.8 x 1.2 mm, at most 5.6 mm of body behind the pins, such as DORABO DB128V-5.08-4P. Cut off the small tab on the end beside LED1 if it touches (DB129VG)"
 -,1,"pin header 2.54 mm, 1x40, break to length",,"24 pins used: U1 3 + 1, U2 and U3 6 + 4 single pins each"
 -,2,"screw M2.5 x 10 with nut, spacer 2.5 mm long",,holds U1 and the board. If M2.5 does not pass U1 freely: M2 with washers

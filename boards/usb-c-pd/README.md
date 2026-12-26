@@ -9,7 +9,7 @@ USB-C Power Delivery in, 5 V and 3.3 V out. Family requirements, connector pinou
 | 2 | Floorplan | approved 2026-12-25 ("yes, go, design it and build it"), mounting at the USB end only included |
 | 3 | Schematic | done 2026-12-25, for user review: netlist OK, ERC 0 |
 | 4 | PCB layout | done 2026-12-25, for user review: DRC 0 / 0 / parity 0, copper check OK |
-| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: fixes in. Rounds 2 and 3 (five reviewers): 0 MUST-FIX; round 2 findings changed, round 3 has 6 NOTEs open |
+| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: fixes in. Rounds 2 and 3 (five reviewers): 0 MUST-FIX; round 2 findings changed; round 3: 5 of 6 NOTEs changed 2026-12-26, 1 accepted |
 | 7 | First board: measurements | open |
 
 (No firmware, so no phase 6.)
@@ -25,9 +25,9 @@ USB-C charger ─ U1 Adafruit 5807 ─ VIN (5/9/12/15 V)  ┬─ U2 Waveshare, 5
 | Ref | Part | Source | Key figures |
 |---|---|---|---|
 | U1 | Adafruit 5807, HUSB238 breakout | adafruit.com/product/5807, $5.95, in stock | 5-20 V, jumpers; V+ and GND on the 2.54 mm header |
-| U2, U3 | Waveshare DC5-36-TO-DC3V3-5, SKU 29035, **without** header and terminal | waveshare.com, $2.99, stock not stated on the page (29036, with header and terminal soldered on: $3.49, not a replacement) | 5 V mode: 6-36 V in. 3.3 V mode: 5-36 V in. 0-4 A, extra cooling recommended above 3 A. 90 % efficiency (conditions not stated) |
+| U2, U3 | Waveshare DC5-36-TO-DC3V3-5, SKU 29035, shop option **"SMD version"** (bare module, has the through holes) | waveshare.com, $2.99, stock not stated on the page (option "with header and terminal", 29036, model name ending in -M: $3.49, not a replacement) | 5 V mode: 6-36 V in. 3.3 V mode: 5-36 V in. 0-4 A, extra cooling recommended above 3 A. 90 % efficiency (conditions not stated) |
 | J1 | JST XH, 4-pin, B4B-XH-A | any | 3 A, AWG 22 (JST eXH) |
-| or J1 | screw terminal, 4-way, 5.08 mm (footprint: Phoenix MKDS 1,5/4-5,08) | any | 3 A or more, pins up to 0.8 x 1.2 mm (hole 1.6), at most 5.6 mm of body behind the pins. The end tab of some makers (0.6 mm, e.g. DORABO DB128V) can touch LED1: cut it off |
+| or J1 | screw terminal, 4-way, 5.08 mm (footprint: Phoenix MKDS 1,5/4-5,08) | any | 3 A or more, pins up to 0.8 x 1.2 mm (hole 1.6), at most 5.6 mm of body behind the pins. The end tab of some makers (0.6 mm, e.g. DORABO DB129VG) can touch LED1: cut it off if it touches |
 | D1 | zener 1N5232B, 5.6 V, 0.5 W, axial | any | 5.6 V at 20 mA, 5 uA at 3 V (Vishay 85588) |
 | LED1 | LED 3 mm, PD OK, standard red or yellow | any | about 2 V. Pure green, blue and white need about 3 V and stay dim at 9 V |
 | R1 | resistor, 1/4 W axial, upright | any | 680 ohm: LED about 2 mA at 9 V, 11 mA at 15 V, 18 mA and 0.22 W at 20 V (own calculation, LED 2 V). If U1 is ever set to 20 V: 1 k, because the worst case is 0.28 W |
@@ -136,7 +136,7 @@ ERC 0. ERC cannot see: the jumpers on U1 and the output setting of U2 / U3.
 - Ground pads have thermal spokes. U1 ground is solid, on the bottom only. Power areas join their pads solidly.
 - No copper within 2.9 mm of the two screws.
 - Two thin tracks for the PD OK light (0.5 mm).
-- 0.3 mm between areas; **0.6 mm around the pads of D1, R1, U3 pin 3 and J1 pin 1**: hand-soldered beside another rail, a bridge there could put 15 V on 3V3.
+- 0.3 mm between areas; **0.6 mm around the pads of U1 V+, D1, R1, U3 pin 3 and J1 pin 1**: hand-soldered beside another rail, a bridge there could put 15 V on 3V3 or 5V.
 - J1 holes: terminal 1.6 mm (DORABO drawings ask 1.6 to 1.7), JST 1.0 mm (JST: 0.9 +0.1 / 0, larger in hard board; JLCPCB tolerance +0.13 / -0.08).
 
 `checks.py` solves the real copper on a 0.2 mm grid, 1 oz, about 75 C (own calculation):
@@ -161,8 +161,9 @@ Parts: `hw/out/fab/parts.csv`. **Before ordering:** print `hw/out/print-1to1.pdf
 lay a real Waveshare module on it and compare the holes.
 
 ## Assembly
-1. U1 jumpers: cut "5V", bridge "15V"; cut "1A", bridge "2A". Check with a meter that the two cuts are open
-   and the two bridges closed: an open "15V" bridge requests 20 V, an uncut "1A" stays at 1.25 A, and neither shows on PD OK.
+1. U1 jumpers: cut "5V", bridge "15V"; cut "1A", bridge "2A". Measure in ohms across each cut, unpowered:
+   about 14 kohm = cut and bridge both good; near 0 = not cut; much higher = the bridge ("15V" or "2A") is open.
+   An open "15V" bridge requests 20 V, an uncut "1A" stays at 1.25 A, and neither shows on PD OK.
 2. U3: move the 0 ohm resistor from "5V" to "3.3V". Mark the module. U2 stays as delivered.
 3. Test U2 and U3 alone, before anything is connected to them: first at **6.0 V with the current limited** (0.2 A), then at 15 V.
    A bad joint at the 0 ohm link puts the input voltage on the output; press lightly on the link while measuring.
@@ -176,7 +177,7 @@ lay a real Waveshare module on it and compare the holes.
 7. J1: JST **or** screw terminal. From the LED side: **5V, GND, GND, 3V3**. On the back: column "JST" or "TB" (terminal).
 8. Optional for more than 2 A in: short wires through the two extra holes V+ and GND of U1.
 9. Before power: no short (meter does not beep) between V+ and GND, V+ and 5V, V+ and 3V3, 5V and 3V3, and from each rail to GND. A beep of a moment
-   is only the capacitors charging.
+   is only the capacitors charging. Also no beep from the R1 leg nearer D1 to 3V3 and to GND, and from the other R1 leg to 3V3.
 10. First power-up without load: PD OK on. V+ to GND at the extra holes of U1: about 15 V with a charger that offers 15 V at 2.25 A or more;
     about 20 V means the "15V" bridge is open. Then measure J1 before connecting anything.
 
@@ -248,19 +249,24 @@ new board (0.6 mm at the pads of row 3; 1.6 and 1.0 mm), 74 drill hits as before
 
 ## Review round 3 (2026-12-25, commit da250eb)
 Same five reviewers, at the user's request. Reports: `../../docs/reviews/usb-c-pd/2026-12-25_round3_*.md`. **Nothing stops the order:
-0 MUST-FIX, 0 SHOULD-FIX, 6 NOTE.** Letters as in round 2. **All rows are open: nothing is changed yet.**
+0 MUST-FIX, 0 SHOULD-FIX, 6 NOTE.** Letters as in round 2. Rows 1 to 5 were changed on 2026-12-26 (user:
+"yes. do all the above"), row 6 is accepted without change: cosmetic only. Rows 3 and 4 were first re-read in Adafruit's board file and on Waveshare's shop page.
 
-| # | Finding | Proposed change | By |
+| # | Finding | Change | By |
 |---|---|---|---|
-| 1 | The 0.6 mm rule misses one pad: U1 V+ (15 V) is 0.40 mm from the 5V area, on top, under U1. Step 9 would find a bridge | add U1 pin 3 to `WIDE` in `gen_pcb.py` (tried by L and T on copies: 0.60 mm, DRC 0, copper table unchanged). New order file | L, T |
+| 1 | The 0.6 mm rule misses one pad: U1 V+ (15 V) is 0.40 mm from the 5V area, on top, under U1. Step 9 would find a bridge | add U1 pin 3 to `WIDE` in `gen_pcb.py` (tried by L and T on copies before). New order file | L, T |
 | 2 | The short check of step 9 cannot see a bridge from the net between D1 and R1 to 3V3 (D1 is in series with the meter): 3V3 could rise to about 9.4 V without load (calculated) | step 9: check the legs of R1 to 3V3 and GND too | S |
 | 3 | Step 1: in ohms a good cut reads about 14 k, not open (the bridged resistor is across it) | step 1: 14 k = good, near 0 = not cut, much higher = bridge open | S |
 | 4 | The shop calls the right Waveshare module (29035) "SMD version" | that name in `parts.csv` and the parts table | P |
 | 5 | End tab of the DB128V passes LED1 by about 0.5 mm; the DB129VG is the one that can touch | parts table: name DB129VG, "cut it off if it touches" | B, P |
-| 6 | Outline of LED1 0.10 mm from its pads (JLCPCB: 0.15), cosmetic | none needed | P, T |
+| 6 | Outline of LED1 0.10 mm from its pads (JLCPCB: 0.15), cosmetic | none, accepted | P, T |
 
 Differences between reviewers: row 5, L finds the present text right (the tab is on the LED1 end), B and P measured the gap. R1 at 20 V: 0.30 W (S) or 0.28 W (B),
 same advice.
+
+Checked after the changes (2026-12-26): build (ERC 0, DRC 0 / 0 / parity 0, copper check OK, table above unchanged), 0.60 mm measured on the new board
+at both U1 V+ holes and all other pads of the rule, drill files identical, mask and legend the same as before, zip = folder. **Not re-reviewed**: one clearance value
+and texts only. The order file is new again: an older zip must not be used.
 
 ## Build
 From `boards/usb-c-pd/hw`: `./tools/build.sh` (under a minute). Library, schematic, netlist check, ERC, layout, DRC, copper check, pictures,

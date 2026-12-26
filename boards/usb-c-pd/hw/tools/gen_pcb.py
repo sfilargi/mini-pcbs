@@ -23,7 +23,7 @@ E, k = pcbnew.Edge_Cuts, RC * (1 - math.sqrt(0.5))
 for a, c in (((RC, 0), (W-RC, 0)), ((W, RC), (W, H-RC)), ((W-RC, H), (RC, H)), ((0, H-RC), (0, RC))): shape(E, 0.1, a, c)
 for a, c, m in (((0, RC), (RC, 0), (k, k)), ((W-RC, 0), (W, RC), (W-k, k)), ((W, H-RC), (W-RC, H), (W-k, H-k)), ((RC, H), (0, H-RC), (k, H-k))): shape(E, 0.1, a, c, arc=m)
 
-WIDE = {("D1", "1"), ("D1", "2"), ("R1", "1"), ("R1", "2"), ("U3", "3"), ("J1", "1")}      # hand-soldered beside another rail: a bridge would put VIN on 3V3
+WIDE = {("U1", "3"), ("D1", "1"), ("D1", "2"), ("R1", "1"), ("R1", "2"), ("U3", "3"), ("J1", "1")}      # hand-soldered beside another rail: a bridge would put VIN on 3V3 or 5V
 for c in design.COMPONENTS:
     lib, name = c["fp"].split(":"); x, y, rot = PLACE[c["ref"]]
     f = pcbnew.FootprintLoad(f"lib/{lib}.pretty", name); f.SetFPID(pcbnew.LIB_ID(lib, name))

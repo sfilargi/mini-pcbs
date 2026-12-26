@@ -3,10 +3,10 @@
 Family of small hand-soldered boards to combine in electronics projects. First group: power supplies, one board per
 input type, all with the same output connector. Project rules: `AGENTS.md`.
 
-## Where things stand (2026-12-25)
+## Where things stand (2026-12-26)
 | Board | Folder | Phase | Status |
 |---|---|---|---|
-| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, review round 2 (five reviewers) without blockers, its 16 findings changed. Open before ordering: fit of a real Waveshare module |
+| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, review rounds 2 and 3 (five reviewers) without blockers, findings changed. Open before ordering: fit of a real Waveshare module |
 | Barrel jack supply | - | - | not started |
 | 24 V supply | - | - | not started |
 | 5 V USB supply | - | - | not started |
@@ -14,7 +14,7 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 
 Branches: phases 1 and 2 on `phase-1-usb-c-pd`; phases 3 to 5 together on `phase-3-5-usb-c-pd`, because the user released
 them in one go ("yes, go, design it and build it", 2026-12-25). Both merged into `main` (fast-forward) on 2026-12-25, at the user's request.
-Review round 2 and its changes: branch `review-round-2-usb-c-pd`.
+Review rounds 2 and 3 and their changes: branch `review-round-2-usb-c-pd`, merged into `main` (fast-forward) on 2026-12-26, at the user's request.
 
 ## Requirements
 | # | Requirement | Basis |

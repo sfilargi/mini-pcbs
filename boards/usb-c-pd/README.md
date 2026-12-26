@@ -9,7 +9,7 @@ USB-C Power Delivery in, 5 V and 3.3 V out. Family requirements, connector pinou
 | 2 | Floorplan | approved 2026-12-25 ("yes, go, design it and build it"), mounting at the USB end only included |
 | 3 | Schematic | done 2026-12-25, for user review: netlist OK, ERC 0 |
 | 4 | PCB layout | done 2026-12-25, for user review: DRC 0 / 0 / parity 0, copper check OK |
-| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: fixes in. Round 2 (five reviewers): 0 MUST-FIX, all 16 findings changed |
+| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: fixes in. Rounds 2 and 3 (five reviewers): 0 MUST-FIX; round 2 findings changed, round 3 has 6 NOTEs open |
 | 7 | First board: measurements | open |
 
 (No firmware, so no phase 6.)
@@ -243,8 +243,24 @@ The cited figures for rows 1, 2, 4 and 5 were first re-read in the makers' docum
 
 Differences between reviewers: row 2 severity; highest current in one ground via 0.83 A (L) or 0.53 A (T), both harmless.
 
-Not re-reviewed: the changes above. Checked after them: build (ERC 0, DRC 0 / 0 / parity 0, copper check OK), gaps and drills measured on the
+Verified in round 3: all in place, no harmful side effect. Checked after the changes: build (ERC 0, DRC 0 / 0 / parity 0, copper check OK), gaps and drills measured on the
 new board (0.6 mm at the pads of row 3; 1.6 and 1.0 mm), 74 drill hits as before, pictures by eye. The order file is new: an older zip must not be used.
+
+## Review round 3 (2026-12-25, commit da250eb)
+Same five reviewers, at the user's request. Reports: `../../docs/reviews/usb-c-pd/2026-12-25_round3_*.md`. **Nothing stops the order:
+0 MUST-FIX, 0 SHOULD-FIX, 6 NOTE.** Letters as in round 2. **All rows are open: nothing is changed yet.**
+
+| # | Finding | Proposed change | By |
+|---|---|---|---|
+| 1 | The 0.6 mm rule misses one pad: U1 V+ (15 V) is 0.40 mm from the 5V area, on top, under U1. Step 9 would find a bridge | add U1 pin 3 to `WIDE` in `gen_pcb.py` (tried by L and T on copies: 0.60 mm, DRC 0, copper table unchanged). New order file | L, T |
+| 2 | The short check of step 9 cannot see a bridge from the net between D1 and R1 to 3V3 (D1 is in series with the meter): 3V3 could rise to about 9.4 V without load (calculated) | step 9: check the legs of R1 to 3V3 and GND too | S |
+| 3 | Step 1: in ohms a good cut reads about 14 k, not open (the bridged resistor is across it) | step 1: 14 k = good, near 0 = not cut, much higher = bridge open | S |
+| 4 | The shop calls the right Waveshare module (29035) "SMD version" | that name in `parts.csv` and the parts table | P |
+| 5 | End tab of the DB128V passes LED1 by about 0.5 mm; the DB129VG is the one that can touch | parts table: name DB129VG, "cut it off if it touches" | B, P |
+| 6 | Outline of LED1 0.10 mm from its pads (JLCPCB: 0.15), cosmetic | none needed | P, T |
+
+Differences between reviewers: row 5, L finds the present text right (the tab is on the LED1 end), B and P measured the gap. R1 at 20 V: 0.30 W (S) or 0.28 W (B),
+same advice.
 
 ## Build
 From `boards/usb-c-pd/hw`: `./tools/build.sh` (under a minute). Library, schematic, netlist check, ERC, layout, DRC, copper check, pictures,

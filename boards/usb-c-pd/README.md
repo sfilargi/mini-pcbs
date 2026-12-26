@@ -9,7 +9,7 @@ USB-C Power Delivery in, 5 V and 3.3 V out. Family requirements, connector pinou
 | 2 | Floorplan | approved 2026-12-25 ("yes, go, design it and build it"), mounting at the USB end only included |
 | 3 | Schematic | done 2026-12-25, for user review: netlist OK, ERC 0 |
 | 4 | PCB layout | done 2026-12-25, for user review: DRC 0 / 0 / parity 0, copper check OK |
-| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: no blockers, fixes in |
+| 5 | Fab package (bare board) | done 2026-12-25, for user review: `hw/out/fab/`. Review round 1: fixes in. Round 2: 0 MUST-FIX, 4 SHOULD-FIX open |
 | 7 | First board: measurements | open |
 
 (No firmware, so no phase 6.)
@@ -201,7 +201,35 @@ Three independent reviewers: schematic + function, layout + mechanics, fab files
 | Legend: triangle outside the board, 0.12 mm lines | removed; 0.15 mm |
 | `checks.py` tested only the terminal, ground currents separately | JST and combined case added |
 
-Not re-reviewed: the changes above. They were checked with DRC, copper check and by eye.
+These changes were verified in round 2.
+
+## Review round 2 (2026-12-25, commit bb4fe6b)
+The five reviewers of `~/agents/tasks/pcb-review.md`, at the user's request. Reports: `../../docs/reviews/usb-c-pd/` (raw data the reports
+call "beside this file" was not kept). **Nothing stops the order: 0 MUST-FIX.** No Basic-part substitution applies: no assembly, and all
+JLCPCB Basic parts are SMD. Round 1 changes are all in place; what is still imperfect in them is listed here.
+
+L = layout, P = parts, S = schematic, T = traces, B = Basic substitutions. **All rows are open: nothing is changed yet.**
+
+| # | Severity | Finding | Proposed change | By |
+|---|---|---|---|---|
+| 1 | SHOULD | J1 terminal holes 1.3 mm: common generic 5.08 mm terminals (DB128V, DB128L, DB129VG) want 1.6 to 1.7 | drill 1.6 mm, pad stays 2.6 | B |
+| 2 | SHOULD (P), NOTE (T) | J1 JST holes 0.95 mm can finish at 0.87; JST wants 0.9 or more | drill 1.0 mm | P, T |
+| 3 | SHOULD | VIN (15 V) 0.30 mm from 3V3 at the hand-soldered pads of D1, U3 (also R1, JST 5V): a solder bridge puts 15 V on 3V3 | 0.6 mm at these pads; short check before first power | L |
+| 4 | SHOULD | Outputs are limited only by the modules (6 A min, 8 A typ), J1 with JST is good for 3 A. D3 gives the wrong reason | README: overload line, D3 reason | S |
+| 5 | NOTE | PD OK does not prove 15 V: open "15V" bridge gives 20 V, uncut "1A" is not noticed | README: measure V+ in step 9, check cuts in step 1 | S |
+| 6 | NOTE | Pass bands of step 3 hold without load only; under load up to 5.30 / 3.47 V | README | S |
+| 7 | NOTE | Both GND wires needed above 3 A in total | README | S |
+| 8 | NOTE | 5V rail on a 5 V charger: down to about 4.3 V at 3 A, not 4.5 | README | S |
+| 9 | NOTE | Block diagram omits 12 V | README | S |
+| 10 | NOTE | `checks.py` takes the terminal hole of U1 for ground, not the header pin (0.1 mV); combined ground case is an average, worst pair 9 to 12 mV; table rounding | `checks.py`, copper table | L, T |
+| 11 | NOTE | `mkpro.py` ring rule 0.15 mm is below JLCPCB's 0.18 for pads (board: 0.35) | rule 0.18 or more | T |
+| 12 | NOTE | "-" of LED1 touches the pad by 0.05 mm | move 0.3 mm | P |
+| 13 | NOTE | M2.5 screw in U1's 2.5 mm holes may bind | `parts.csv`, step 5: else M2 with washers | P |
+| 14 | NOTE | GND pins of U2 / U3 are now harder to solder than those of U1 | README step 5 / 6 | L |
+| 15 | NOTE | Waveshare stock not stated on the page | parts table | P |
+| 16 | NOTE | R1 0.28 W worst case if U1 is ever set to 20 V | README | B |
+
+Differences between reviewers: row 2 severity; highest current in one ground via 0.83 A (L) or 0.53 A (T), both harmless.
 
 ## Build
 From `boards/usb-c-pd/hw`: `./tools/build.sh` (under a minute). Library, schematic, netlist check, ERC, layout, DRC, copper check, pictures,

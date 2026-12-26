@@ -8,3 +8,5 @@ boards/*/hw/out/r.png
 boards/*/hw/out/r3.png
 boards/*/hw/out/combo.png
 boards/*/hw/out/check.png
+core.*
+boards/*/hw/out/check-*.png

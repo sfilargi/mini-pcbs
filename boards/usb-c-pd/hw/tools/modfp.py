@@ -29,13 +29,13 @@ def write(name, w, h, body, descr):
 # Adafruit 5807. Origin = corner beside the USB connector, y towards the header. Board file has y up from the header end.
 H = 23.495
 Y = lambda y: H - y
-b = ''
-for i, (n, x) in enumerate((('SDA', 2.54), ('SCL', 5.08), ('V+', 7.62), ('GND', 12.70), ('D-', 15.24), ('D+', 17.78))):
+b = ''          # D- and D+ get no hole: not used, and VIN passes there
+for i, (n, x) in enumerate((('SDA', 2.54), ('SCL', 5.08), ('V+', 7.62), ('GND', 12.70))):
     b += pad(i+1, x, Y(2.54), 1.0, 1.7, i == 0) + text(n, x, Y(0.6), s=0.7)
 b += pad(3, 8.36, Y(4.572), 1.0, 1.7) + pad(4, 11.86, Y(4.572), 1.0, 1.7)   # terminal holes, optional wire links
 b += npth(2.413, Y(20.955), 2.7) + npth(17.653, Y(20.955), 2.7)
 b += rect(10.16-4.5, -1.0, 10.16+4.5, 6.5, 'F.Fab', 0.1) + text('USB-C', 10.16, 3)
-write('Adafruit_5807_HUSB238', 20.32, H, b, 'Adafruit 5807, from the Eagle board file; 1-6 = SDA SCL V+ GND D- D+')
+write('Adafruit_5807_HUSB238', 20.32, H, b, 'Adafruit 5807, from the Eagle board file; 1-4 = SDA SCL V+ GND, D- and D+ left out')
 
 # Waveshare DC5-36-TO-DC3V3-5, output end at the top (y = 0), + side left. Holes centred on the 16 mm width.
 b = ''

@@ -6,7 +6,7 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 ## Where things stand (2026-12-25)
 | Board | Folder | Phase | Status |
 |---|---|---|---|
-| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | in progress; phases 1 and 2 approved 2026-12-25 |
+| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, **review round 1 running**; phases 1 and 2 approved 2026-12-25 |
 | Barrel jack supply | - | - | not started |
 | 24 V supply | - | - | not started |
 | 5 V USB supply | - | - | not started |

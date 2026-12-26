@@ -45,6 +45,7 @@ for g in xh:
 for g in tb:                               # silkscreen stays on the board: the wire side is flush with the edge
     if isinstance(g, list) and g[0] in ("fp_line", "fp_rect") and find(g, "layer")[1] == "F.SilkS":
         for k in ("start", "end"): q = find(g, k); q[2] = min(float(q[2]), 4.3)
+tb[:] = [g for g in tb if not (isinstance(g, list) and g[0] == "fp_poly" and find(g, "layer")[1] == "F.SilkS")]      # pin 1 triangle lies outside the board
 for p in findall(tb, "property"):
     if p[1] == "Value": p[2] = tb[1]
 # hand-soldered: courtyard = real body
@@ -55,6 +56,12 @@ court(tb, [S("fp_rect"), [S("start"), -2.54, -5.3], [S("end"), 17.78, 4.6]] + st
 led = parse(open(PRETTY + "LED_D3.0mm.kicad_mod").read()); court(led, [S("fp_circle"), [S("center"), 1.27, 0], [S("end"), 3.2, 0]] + st())
 open(PRETTY + "LED_D3.0mm.kicad_mod", "w").write(dumps(led) + "\n")
 open(PRETTY + tb[1] + ".kicad_mod", "w").write(dumps(tb) + "\n")
+for n in os.listdir(PRETTY):                # JLCPCB: legend lines 0.15 mm or more
+    fp = parse(open(PRETTY + n).read())
+    for g in fp:
+        if isinstance(g, list) and str(g[0]).startswith("fp_") and find(g, "layer") and find(g, "layer")[1] == "F.SilkS" and find(g, "stroke"):
+            w = find(find(g, "stroke"), "width"); w[1] = max(float(w[1]), 0.15)
+    open(PRETTY + n, "w").write(dumps(fp) + "\n")
 for t in ("sym", "fp"):
     ext = "kicad_sym" if t == "sym" else "pretty"
     open(f"{t}-lib-table", "w").write(f'({t}_lib_table\n\t(version 7)\n\t(lib (name "minipcb")(type "KiCad")(uri "${{KIPRJMOD}}/lib/minipcb.{ext}")(options "")(descr "Project parts"))\n)\n')

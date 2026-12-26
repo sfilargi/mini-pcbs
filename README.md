@@ -6,7 +6,7 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 ## Where things stand (2026-12-25)
 | Board | Folder | Phase | Status |
 |---|---|---|---|
-| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, **review round 1 running**; phases 1 and 2 approved 2026-12-25 |
+| USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, review round 1 without blockers, **ready for user review**. Open before ordering: fit of a real Waveshare module |
 | Barrel jack supply | - | - | not started |
 | 24 V supply | - | - | not started |
 | 5 V USB supply | - | - | not started |
@@ -31,6 +31,7 @@ them in one go ("yes, go, design it and build it", 2026-12-25). Nothing is merge
 |---|---|---|---|
 | D1 | 2026-12-25 | One 4-pin JST XH output: 1 = 5V, 2 = GND, 3 = GND, 4 = 3V3 | Both rails in one keyed plug. Two separate 2-pin plugs could be swapped and put 5 V on a 3.3 V circuit. A board without a rail leaves its pin open |
 | D2 | 2026-12-25 | One place for the output connector: JST XH **or** a 4-way 5.08 mm screw terminal, same order. Fit one | R6; both side by side make the board larger |
+| D5 | 2026-12-25 | One supply per rail; output cables wired 1:1 | The pinout is symmetrical, a crossed cable swaps 5 V and 3.3 V; a second source feeds back into the board |
 | D3 | 2026-12-25 | Design limit 3 A per rail | JST XH: 3 A with AWG 22 (JST eXH datasheet). Waveshare recommends extra cooling above 3 A |
 | D4 | 2026-12-25 | Common regulator: Waveshare DC5-36-TO-DC3V3-5, one per rail | 6-36 V in, one part for both voltages, dimensions and schematic published, $2.99-3.49. Pololu D24V22F5 / F3: 2.5 / 2.6 A, $26.95 each, "Rationed". DFRobot DFR1015: needs 7.5 V in. Adafruit 4739 / 4683 would give a 22 x 52 mm board but only 1.2 A and 21 V in: offered, user chose Waveshare (2026-12-25) |
 

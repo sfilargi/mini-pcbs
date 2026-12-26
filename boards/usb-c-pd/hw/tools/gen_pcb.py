@@ -33,7 +33,7 @@ for c in design.COMPONENTS:
     for p in f.Pads():
         n = c["pins"].get(p.GetNumber())
         if n: p.SetNet(nets[n])
-        if c["ref"] == "U1" and n == "GND": p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)      # thermal leaves one spoke here
+        if c["ref"] == "U1" and n == "GND": p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)      # solid, but on the bottom only (area "U1 ground" below)
         elif p.GetNumber():
             u = next(k for k, v in netl.items() if (c["ref"], p.GetNumber()) in v)
             if u not in nets: nets[u] = pcbnew.NETINFO_ITEM(b, u); b.Add(nets[u])
@@ -55,6 +55,11 @@ for x in (2.913, 18.153):                          # no copper under the M2.5 sc
     o = z.Outline(); o.NewOutline()
     for a in range(0, 360, 10): o.Append(mm(OX + x + 2.9*math.cos(math.radians(a))), mm(OY + 2.54 + 2.9*math.sin(math.radians(a))))
     b.Add(z)
+z = pcbnew.ZONE(b); z.SetIsRuleArea(True); z.SetLayer(F); z.SetZoneName("U1 ground")     # solid on both layers would be too hard to solder
+z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+o = z.Outline(); o.NewOutline()
+for x, y in ((11.1, 17.7), (13.6, 17.7), (14.5, 19.7), (14.5, 22.2), (11.1, 22.2)): o.Append(mm(OX + x), mm(OY + y))
+b.Add(z)
 # 5V, top: from U2 along the gap between U1 and the regulators, up to J1 pin 1
 zone(F, "5V", [(0.8, 22.2), (24.3, 22.2), (24.3, 13.1), (28.2, 13.1), (28.2, 16.3), (31.2, 16.3), (31.2, 20.3), (28.3, 20.3), (28.3, 25.3), (8.4, 25.3), (8.4, 28.2), (0.8, 28.2)], 2, "5V")
 # 3V3, bottom: from U3 up past R1 / D1 to J1 pin 4
@@ -91,12 +96,18 @@ for x, v in ((0.5, "5V"), (17.5, "3.3V")):
     txt(v, x+8, 40.5, 3.0); txt("SET, MEASURE,", x+8, 44.0, 1.0); txt("THEN CONNECT", x+8, 45.8, 1.0)
 txt("SET JUMPERS:", 10.6, 12.3, 1.0); txt("15V AND \"2A\"", 10.6, 14.2, 1.0)
 for n, x in (("V+", 8.12), ("GND", 13.2)): txt(n, x, 22.8, 1.0)
-txt("5V^", 26.4, 22.0, 1.2, just=0); txt("PD OK", 24.9, 24.0, 1.0)
+txt("5V^", 26.6, 22.1, 1.2, just=0); txt("PD OK", 24.6, 24.1, 1.0)
 for n, y in (("5V", 18.3), ("GND", 13.22), ("GND", 8.14), ("3V3", 3.06)): txt(n, 32.4, y, 1.0, BS, rot=90)
+for n, y in (("5V", 14.43), ("G", 11.93), ("G", 9.43), ("3V3", 6.93), ("JST", 17.6)): txt(n, 24.4, y, 1.0, BS, rot=90)
+txt("TB", 32.4, 20.7, 1.0, BS, rot=90)
+for x, v in ((0.5, "U2 5V OUT"), (17.5, "U3 3.3V OUT")):
+    txt(v, x+8, 29.4, 1.0, BS); txt("+", x+1.8, 29.4, 1.4, BS); txt("-", x+14.2, 29.4, 1.4, BS)
+    txt("IN", x+8, 51.6, 1.0, BS); txt("+", x+4.5, 51.6, 1.4, BS); txt("-", x+11.5, 51.6, 1.4, BS)
+txt("K", 22.5, 19.1, 1.0); txt("-", 28.3, 22.9, 1.2)
 txt("USB-C PD SUPPLY", 17, 34.5, 1.8, BS); txt("5V 3A + 3.3V 3A MAX", 17, 38.0, 1.3, BS); txt("mini-pcbs  rev A  2026-12", 17, 41.0, 1.0, BS)
 txt("OUTPUT: FIT JST OR TERMINAL", 17, 44.0, 1.0, BS)
 b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-refs = {"U1": (10.6, 9.6), "U2": (8.5, 36.3), "U3": (25.5, 36.3), "R1": (21.4, 5.4), "D1": (21.6, 19.6), "LED1": (0, 0), "J1": (0, 0)}
+refs = {"U1": (10.6, 9.6), "U2": (8.5, 36.3), "U3": (25.5, 36.3), "R1": (21.4, 5.4), "D1": (22.4, 20.8), "LED1": (0, 0), "J1": (0, 0)}
 for f in b.GetFootprints():
     r = f.Reference(); x, y = refs[f.GetReference()]
     if (x, y) == (0, 0): r.SetVisible(False)

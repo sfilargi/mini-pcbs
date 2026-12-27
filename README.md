@@ -3,7 +3,7 @@
 Family of small hand-soldered boards to combine in electronics projects. First group: power supplies, one board per
 input type, all with the same output connector. Project rules: `AGENTS.md`.
 
-## Where things stand (2026-12-26)
+## Where things stand (2026-12-27)
 | Board | Folder | Phase | Status |
 |---|---|---|---|
 | USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, review rounds 2 and 3 (five reviewers) without blockers, findings changed. Open before ordering: fit of a real Waveshare module |
@@ -12,9 +12,11 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 | 5 V USB supply | - | - | not started |
 | Li-ion (1 cell) supply | - | - | not started |
 
-Branches: phases 1 and 2 on `phase-1-usb-c-pd`; phases 3 to 5 together on `phase-3-5-usb-c-pd`, because the user released
-them in one go ("yes, go, design it and build it", 2026-12-25). Both merged into `main` (fast-forward) on 2026-12-25, at the user's request.
-Review rounds 2 and 3 and their changes: branch `review-round-2-usb-c-pd`, merged into `main` (fast-forward) on 2026-12-26, at the user's request.
+Phases 1 and 2, phases 3 to 5 (released in one go: "yes, go, design it and build it", 2026-12-25) and review rounds 2 and 3 were each made on
+their own branch, merged into `main` (fast-forward) on 2026-12-25 and 2026-12-26 at the user's request. The branches were deleted on 2026-12-27.
+
+Published on 2026-12-27 as a public repository, github.com/sfilargi/mini-pcbs, at the user's request. Before that the history was rewritten once: names of
+other projects replaced by neutral wording, commit hashes cited in the documents updated. Nothing else changed.
 
 ## Requirements
 | # | Requirement | Basis |

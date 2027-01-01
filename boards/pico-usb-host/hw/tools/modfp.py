@@ -57,3 +57,10 @@ for i in range(20): b += pad(i+1, 1.61, 1.37 + 2.54*i, 1.0, 1.7, i == 0) + pad(4
 b += npth(4.8, 2.0, 2.2) + npth(16.2, 49.0, 2.2)
 b += rect(6.5, -1.3, 14.5, 4.5, 'Dwgs.User', 0.1) + text('USB', 10.5, 2) + text('1', 3.3, 1.4) + text('40', 17.4, 3.9)
 write('RaspberryPi_Pico_THT', (0, 0, 21, 51), b, 'Raspberry Pi Pico on pin headers, from the Pico datasheet figures 2-4; two of its four screw holes, diagonal: the one beside pin 40 would pinch VBUS', 'through_hole')
+# Stencil opening on a screw hole: paste layer only, no copper, no mask, no courtyard
+open("lib/minipcb.pretty/Stencil_Hole_2.2mm.kicad_mod", "w").write('''(footprint "Stencil_Hole_2.2mm" (version 20240108) (generator "modfp") (layer "F.Cu")
+	(descr "Opening in the paste stencil on a 2.2 mm screw hole, for alignment. Paste layer only")
+	(attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+	(pad "" smd circle (at 0 0) (size 2.2 2.2) (layers "F.Paste"))
+)
+''')

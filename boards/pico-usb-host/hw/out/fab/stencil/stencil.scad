@@ -48,11 +48,17 @@ openings = [ // x, y, width, height
   [18.770, -3.500, 1.100, 1.800], // J3
   [21.350, -11.100, 2.500, 1.800], // D1
 ];
+align = [ // x, y, diameter: same place and size as the screw holes of the board
+  [3.500, -3.500, 2.200],
+  [26.500, -3.500, 2.200],
+  [9.300, -28.000, 2.200],
+];
 difference() {
   union() {
     translate([-13, -35, 0]) cube([56, 48, t]);
     difference() { translate([-13, -35, 0]) cube([56, 48, 1.5]); translate([-9.5, -31.5, -1]) cube([49, 41, 4]); }   // stiff rim
   }
   for (o = openings) translate([o[0]-comp, o[1]-comp, -1]) cube([o[2]+2*comp, o[3]+2*comp, 4]);
+  for (a = align) translate([a[0], a[1], -1]) cylinder(d = a[2]+2*comp, h = 4, $fn = 64);
   for (p = [[-6, 6], [36, 6], [-6, -28], [36, -28]]) translate([p[0], p[1], -1]) cylinder(d = pin, h = 4, $fn = 64);
 }

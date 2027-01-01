@@ -48,6 +48,10 @@ for i, (x, y) in enumerate(SCREWS[:2]):            # two holes beside the socket
     b.Add(f); f.SetPosition(P(x, y)); f.Reference().SetVisible(False); f.Value().SetVisible(False)
     for g in list(f.GraphicalItems()):
         if g.GetLayer() in (pcbnew.F_CrtYd, pcbnew.Cmts_User): f.Remove(g)
+for i, (x, y) in enumerate(SCREWS):                 # round pad on the paste layer only, as large as the screw hole: stencil opening to line the stencil up. A pad is flashed (C,2.2); a drawn circle would be an arc
+    f = pcbnew.FootprintLoad("lib/minipcb.pretty", "Stencil_Hole_2.2mm"); f.SetFPID(pcbnew.LIB_ID("minipcb", "Stencil_Hole_2.2mm")); f.SetReference(f"AL{i+1}")
+    f.SetAllowMissingCourtyard(True)
+    b.Add(f); f.SetPosition(P(x, y)); f.Reference().SetVisible(False); f.Value().SetVisible(False)
 def zone(layer, net, pts, prio, name, conn=pcbnew.ZONE_CONNECTION_FULL, clr=0.3, mw=0.5):
     z = pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(nets[net]); z.SetZoneName(name); z.SetAssignedPriority(prio)
     z.SetLocalClearance(mm(clr)); z.SetMinThickness(mm(mw)); z.SetPadConnection(conn)
@@ -124,7 +128,7 @@ txt("PICO USB HOST CARRIER", 15, H-26.9, 1.5, BS, rot=90); txt("mini-pcbs  rev B
 txt("JP1", 15.2, 21.8, 1.0, BS); txt("USB-C IN", 15, 11.6, 1.2, BS); txt("5V ONLY", 15, 13.4, 1.2, BS)
 b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 refs = {"J3": (15, 3.4), "R2": (13.3, 12.1), "R1": (16.0, 12.1), "D1": (24.9, 8.9), "C2": (6.3, 10.2), "C1": (6.3, 12.5), "U1": (5.3, 14.7), "L1": (19.0, 14.5), "C6": (2.7, 15.8), "C3": (5.0, 19.9), "C5": (5.0, 21.8),
-        "C4": (17.2, 21.8), "C7": (28.0, 17.5), "JP1": (0, 0), "U3": (15, H-32.4), "J1": (0, 0), "J2": (0, 0), "H1": (0, 0), "H2": (0, 0)}
+        "C4": (17.2, 21.8), "C7": (28.0, 17.5), "JP1": (0, 0), "U3": (15, H-32.4), "J1": (0, 0), "J2": (0, 0), "H1": (0, 0), "H2": (0, 0), **{f"AL{i+1}": (0, 0) for i in range(len(SCREWS))}}
 for f in b.GetFootprints():
     r = f.Reference(); x, y = refs[f.GetReference()]
     if (x, y) == (0, 0): r.SetVisible(False)

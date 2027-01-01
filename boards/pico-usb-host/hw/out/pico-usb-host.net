@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/work/pico-usb-host.kicad_sch")
-		(date "2027-01-01T04:13:29")
+		(date "2027-01-01T05:39:29")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")

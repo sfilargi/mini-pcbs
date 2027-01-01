@@ -4,7 +4,7 @@ Carrier for a Raspberry Pi Pico whose USB port is used as host. USB-C power come
 the Pico sits at the other end. Family requirements and rules: `../../README.md`, `../../AGENTS.md`.
 
 ## Where things stand (2026-12-31)
-Rev B: parts approved 2026-12-31 ("1. yes"). Schematic, layout, order files and printed stencil are made and checked; four review rounds, the last one (round 4) without anything that stops the order. **Ready to order.** Committed and merged into `main` at the user's request, 2026-12-31. Only the Pico is a module; USB-C socket and converter are single parts on the board.
+Rev B: parts approved 2026-12-31 ("1. yes"). Schematic, layout, order files and printed stencil are made and checked; five review rounds, the last one (round 5) without anything that stops the order. **Ready to order.** Committed and merged into `main` at the user's request, 2026-12-31. After that, at the user's request: alignment openings in the stencil (D13, paste layer only); review round 5: 0 MUST-FIX, its one SHOULD-FIX (holder for a steel stencil) fixed. Only the Pico is a module; USB-C socket and converter are single parts on the board.
 
 Rev A used Pololu modules 2585 and 5713 for them. It was drawn completely (ERC 0, DRC 0 / 0 / 0) and four of five reviewers had finished without a MUST-FIX when the
 user dropped it (review round 1): "don't use breakout boards for the rest of the stuff" (2026-12-31). Never ordered. Its files were removed.
@@ -124,24 +124,34 @@ Smallest values against JLCPCB (jlcpcb.com/capabilities/pcb-capabilities, 2026-1
 plated slot 0.6 x 1.2 (0.5 wide, length 2 x width), holes of pads 0.45 apart or more (0.45).
 
 ## Phase 5: ordering
-Upload `hw/out/fab/pico-usb-host-gerbers.zip`: 2 layers, FR4, 1.6 mm, 1 oz, **green**, vias tented (not plugged), "confirm production file" on. Other colours than green, red, yellow, blue, purple need wider mask strips. Finish **ENIG**: flat pads for U1 (lead-free HASL works too, less even). No assembly service, no stencil.
+Upload `hw/out/fab/pico-usb-host-gerbers.zip`: 2 layers, FR4, 1.6 mm, 1 oz, **green**, vias tented (not plugged), "confirm production file" on. Other colours than green, red, yellow, blue, purple need wider mask strips. Finish **ENIG**: flat pads for U1 (lead-free HASL works too, less even). No assembly service. Steel stencil: optional, below.
 Parts: `hw/out/fab/parts.csv`, LCSC numbers included. Take a spare U1 and L1.
 
 ### Stencil and holder (`hw/out/fab/stencil/`)
 | File | Printer | Setting |
 |---|---|---|
 | `stencil-00um.stl`, `-30um`, `-60um` | Saturn (resin) | flat on the plate, no supports, layer 0.03 or 0.02 mm. Sheet 0.12 mm with a 1.5 mm rim |
-| `holder.stl` | H2D (filament) | flat, no supports, layer 0.1 mm |
+| `holder.stl` | H2D (filament) | for the resin stencil: four pins. Flat, no supports, layer 0.1 mm |
+| `holder-steel.stl` | H2D (filament) | for a steel stencil: no pins, the sheet lies flat on the board. Same settings |
 
 - **Measure the board first**: pocket 1.4 mm deep for boards of 1.5 to 1.76 mm (JLCPCB delivers 1.44 to 1.76). Thinner: set `depth` to thickness minus 0.1.
 - Resin grows into small openings. The three versions have openings 0, 0.03 and 0.06 mm wider on each side. Print all three in one go and take the one whose U1 openings measure closest to
   0.23 mm; the bars between them must be unbroken. Few bottom layers with short exposure, or the slicer's bottom compensation: the whole sheet is only 4 to 6 layers.
 - One opening per pad, 44 in all. U1's centre pad has four windows, as in TI's stencil drawing; its side fingers get no paste (0.17 mm bars would break), otherwise the same.
-- Other sizes: change `t`, `comp`, `pin` in `stencil.scad` or `depth`, `gap` in `holder.scad` (OpenSCAD). The board must stand out of the holder, or the stencil rests on the holder.
-- `stencil.py` checks area ratio 0.66 or more and compares the finished STL with the paste layer.
+- Other sizes: change `t`, `comp`, `pin` in `stencil.scad` or `depth`, `gap`, `pins` in `holder.scad` (OpenSCAD). The board must stand out of the holder, or the stencil rests on the holder.
+- Alignment openings of 2.2 mm exactly on the screw holes (footprint `Stencil_Hole_2.2mm`, paste layer only; no copper, no mask, board unchanged). Four in the paste layer; three in the resin stencil,
+  the fourth would lie outside its rim.
+- `stencil.py` checks area ratio 0.66 or more, alignment openings against the screw holes, and compares the finished STL with the paste layer, and the height of both holders.
+
+### Steel stencil instead (optional, JLCPCB, same order as the boards)
+Non-framework, customized size 100 x 100 mm (small, so it can go in the parcel of the boards), top side, 0.12 mm, **Fiducials: Etched Through**. Polishing: electropolishing is "ideal for ICs of 0.5 mm pitch or less" (jlcpcb.com/capabilities/pcb-stencil-manufacturing), U1 has 0.5; useful, not needed (area ratio 0.75, 0.66 wanted). JLCPCB makes fiducials only if the option is chosen *and* they are in the file
+(jlcpcb.com/help/article/instructions-for-stencil-order, 2026-12-31); here they are in `F_Paste.gbr`. Remark: "Follow the paste layer 1:1, including the four 2.2 mm round alignment holes. Ignore differences to the mask layer."
+Without it they change openings to their own standard and ask about pads without paste (same page). Check the production file: 44 openings and 4 round holes. Not stated by JLCPCB: on which layer they expect fiducials.
 
 ## Assembly
-1. Board into the holder, stencil over the four pins, look through the openings of U1: pads centred. Paste with powder type 4 or finer, one pass with a flat card, lift straight up. Bad print: wipe off and repeat.
+1. Board into the holder, stencil over the four pins. Steel: use `holder-steel.stl`, lay the sheet on by the alignment openings (the edge of each screw hole must look the same all around; opening and hole are the same size), then tape one edge down as a hinge. Look through the openings of U1: pads centred. U1 decides, the holes are for finding the place.
+   Cover the alignment openings with tape before pasting, or paste goes into the screw holes.
+   Paste with powder type 4 or finer, one pass with a flat card, lift straight up. Bad print: wipe off and repeat.
    Card: cut to about 30 mm wide (38 mm are free between the pins), pull it along the board.
    **Take the board out of the holder now** (push through the large hole from below). The holder is plastic: it must not go into the oven.
 2. Place R1, R2, C1 to C6, D1 (either way round), L1, U1 (pin 1 at the dot, towards L1), J3 last, pressed down into its slots.
@@ -183,6 +193,7 @@ From `boards/pico-usb-host/hw`: `./tools/build.sh` (under a minute). Must end wi
 | D10 | 2026-12-31 | TPS63061, and all surface-mount parts on the top, 0805 or larger | R7, R8; table above. Approved by the user 2026-12-31 |
 | D11 | 2026-12-31 | Stencil in resin with one opening per pad, holder in filament | The resin printer has 0.014 x 0.019 mm pixels (elegoo.com); a 0.4 mm nozzle cannot make 0.23 mm openings |
 | D12 | 2026-12-31 | Input capacitance 2 x 22 uF at the socket although USB 2.0 7.2.4.1 allows a device 10 uF at plug-in | TI asks for 20 uF, and the parts lose half at 5 V. Meant for a charger, not for a computer port |
+| D13 | 2026-12-31 | Alignment openings in the stencil on the four screw holes, 2.2 mm | user, 2026-12-31. As pads, not drawn circles: a pad is one flash in the gerber, KiCad writes a filled circle as an arc |
 
 D1 to D5: approved with rev A, kept. D4, D6 to D8 of rev A concerned the modules and their screws: dropped.
 
@@ -221,8 +232,19 @@ Five reviewers of `~/agents/tasks/pcb-review.md`. Reports: `../../docs/reviews/p
 | 2 | C1, C2: only about 10 uF left at 5 V, TI asks for 20 | B | 22 uF, same pads |
 | 3 | LCSC minimum quantity of D1, total price | P, B | text |
 
-Changed after round 4, **not re-reviewed**: the three rows above. Order files unchanged in substance: every object in gerbers and drill files and every triangle of the STL files is the same as in round 4,
-only dates and the order of writing differ (compared 2026-12-31).
+Commit 8dd7a5d holds these three changes. Its order files have the same objects as those of round 4; dates and the order of writing differ (compared 2026-12-31).
+
+**Round 5** (2026-12-31, after round 4's changes and the alignment openings D13): 0 MUST-FIX. Board without findings; changes of round 4 confirmed. Against 8dd7a5d only the paste layer differs: 48 flashes instead of 44 (main agent, L, T).
+| # | Finding | By | Change |
+|---|---|---|---|
+| 1 | SHOULD-FIX: a steel stencil cannot lie flat, the pins of the holder stand 1.2 mm above a 1.6 mm board | S, P, L, T | `holder-steel.stl` without pins; `stencil.py` checks the height |
+| 2 | README sentence on unchanged order files out of date | S, L, B | text |
+| 3 | Polishing option of the steel stencil not named | S, P, T | text |
+| 4 | "Must show the whole screw hole": hole tolerance can hide 0.065 mm | P | text |
+
+Changed after round 5, **not re-reviewed**: the four rows above. They touch the second holder and text only, no board or stencil file.
+
+Accepted without change: C7 could be four 100 uF ceramics (B, SUSPECTED, not recommended by the reviewer): new layout, and C7 is cheap and in stock.
 
 Accepted without change: little room for braid at U1 (L, P), because short paths of C1 and C3 matter more. Filled and capped vias (T): costs extra, TI's own pattern has open ones.
 

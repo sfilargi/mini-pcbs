@@ -1,0 +1,5 @@
+(footprint "Stencil_Hole_2.2mm" (version 20240108) (generator "modfp") (layer "F.Cu")
+	(descr "Opening in the paste stencil on a 2.2 mm screw hole, for alignment. Paste layer only")
+	(attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+	(pad "" smd circle (at 0 0) (size 2.2 2.2) (layers "F.Paste"))
+)

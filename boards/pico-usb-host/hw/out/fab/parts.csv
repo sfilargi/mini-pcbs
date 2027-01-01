@@ -1,0 +1,18 @@
+Ref,Qty,Part,Part number,LCSC,Footprint,Note
+J3,1,"USB-C socket, 6 contacts",TYPE-C-31-M-17,C283540,USB-C_HRO_TYPE-C-31-M-17,reflow
+"R1, R2",2,5.1k 1%,0805W8F5101T5E,C27834,R_0805_2012Metric,reflow
+D1,1,"TVS diode 6 V, bidirectional, SMA",SMAJ6.0CA,C19077526,D_SMA,reflow
+"C1, C2",2,22uF 25V X5R,CL21A226MAQNNNE,C45783,C_0805_2012Metric,reflow
+U1,1,buck-boost 5 V,TPS63061DSCR,C2876326,TI_DSC_WSON-10,reflow
+L1,1,"coil 1 uH, 5 x 5 mm",FNR5020S1R0MT,C167920,L_cjiang_FNR5020S,reflow
+C6,1,100nF 50V X7R,CC0805KRX7R9BB104,C49678,C_0805_2012Metric,reflow
+"C3, C4, C5",3,22uF 25V X5R,CL31A226KAHNNNE,C12891,C_1206_3216Metric,reflow
+C7,1,"electrolytic 220 uF 16 V low-ESR, 6.3 mm, 2.5 mm pitch",16ZLH220MEFC6.3X11,C338177,CP_Radial_D6.3mm_P2.50mm,by hand after reflow. Any low-ESR part of this size fits
+JP1,1,"pin header 1x2, 2.54 mm",,,PinHeader_1x02_P2.54mm_Vertical,"by hand, with a jumper for 2 A or more, e.g. LCSC C5305 (3 A)"
+U3,1,Raspberry Pi Pico,Raspberry Pi Pico,,RaspberryPi_Pico_THT,"by hand. Non-wireless, shop SKU 1432"
+U3,2,"pin header 1x20, 2.54 mm",,,,if the Pico comes without; to unplug the Pico add two 1x20 sockets
+"J1, J2",2,"pin header or socket 1x20, 2.54 mm",,,,"second rows, optional"
+-,2,"screw M2 x 10, nut, spacer 2.5 mm long",,,,"Pico, optional. Head 3.8 mm or less, nut below. With sockets under the Pico: M2 x 16, spacer about 11 mm"
+-,2,screw M2 x 8 and standoff or nut,,,,the two holes beside J3: hold the board when the plug is pulled
+-,1,adapter micro-USB plug to USB-A socket (OTG),,,,between the Pico and the USB device
+-,1,"USB-C charger 5 V, 1.5 A or more, and cable",,,,

@@ -3,7 +3,7 @@
 Family of small hand-soldered boards to combine in electronics projects. First group: power supplies, one board per
 input type, all with the same output connector. Project rules: `AGENTS.md`.
 
-## Where things stand (2026-12-27)
+## Where things stand (2026-12-31)
 | Board | Folder | Phase | Status |
 |---|---|---|---|
 | USB-C PD supply | `boards/usb-c-pd/` | 3-5 schematic, layout, fab package | done, review rounds 2 and 3 (five reviewers) without blockers, findings changed. Open before ordering: fit of a real Waveshare module |
@@ -11,6 +11,7 @@ input type, all with the same output connector. Project rules: `AGENTS.md`.
 | 24 V supply | - | - | not started |
 | 5 V USB supply | - | - | not started |
 | Li-ion (1 cell) supply | - | - | not started |
+| Pico USB host carrier | `boards/pico-usb-host/` | 3-5 schematic, layout, fab package, printed stencil | rev B, review round 4 without blockers, ready to order |
 
 Phases 1 and 2, phases 3 to 5 (released in one go: "yes, go, design it and build it", 2026-12-25) and review rounds 2 and 3 were each made on
 their own branch, merged into `main` (fast-forward) on 2026-12-25 and 2026-12-26 at the user's request. The branches were deleted on 2026-12-27.

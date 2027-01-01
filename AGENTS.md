@@ -62,6 +62,7 @@ docs in the same change.
   - `hw/tools/design.py` is the single source of truth: parts, values, LCSC numbers, pins → nets, datasheet
     references for every non-obvious connection.
   - `gen_sch.py` → schematic, `gen_pcb.py` → placement and hand-routed critical nets, then router / pours.
+  - A router is written in C, C++ or Rust, never run in Python (user, 2026-12-31).
   - Generated `.kicad_sch` / `.kicad_pcb` / `.kicad_pro` are never edited by hand.
 - Reuse existing tools before writing new ones:
   - earlier project A, `hw/tools`: `sexp.py`, `symlib.py`, `proj.py`, `sch.sh`, `check_netlist.py`, `mkpro.py`,
@@ -81,7 +82,7 @@ docs in the same change.
 
 ## 5. Parts (replaces the JLCPCB PCBA rules of the source file; user, 2026-12-25)
 - Only through-hole parts, or modules / breakouts sold by SparkFun, Adafruit, Pololu, Waveshare, DFRobot, Amazon etc.
-  No SMD part on our own boards.
+  No SMD part on our own boards. Exception: `pico-usb-host`, SMD on the user's reflow oven, no breakouts except the Pico (user, 2026-12-31).
 - The user solders everything. The fab makes bare boards: no BOM / CPL upload, no LCSC numbers, no JLC stock check.
   JLC-assembly items elsewhere in this file (sections 1, 3, 4, 7) do not apply.
 - Module footprints come from the maker's board file or dimension drawing, never from a photo or a similar module.

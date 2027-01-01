@@ -1,0 +1,230 @@
+"""Schematic from design.py: one sheet, nets connect by label name. Adapted from the USB-C PD board: frames and title."""
+import copy, os, re, sys, uuid
+sys.path.insert(0, os.path.dirname(__file__))
+from sexp import parse, dumps, find, findall, Sym
+import symlib, design, proj
+
+PROJECT = proj.PROJ
+LIBNAME = "minipcb"
+NS = uuid.UUID("5d3b7e12-91ac-4c08-b7f4-2e6a80c9d153")
+G = 1.27
+STUB = 2.54
+
+
+def uid(*k):
+    return str(uuid.uuid5(NS, "/".join(map(str, k))))
+
+
+ROOT = uid("root-sheet")
+
+
+def snap(v, g=2.54):
+    return round(round(v / g) * g, 4)
+
+
+def font(sz=1.27):
+    return [Sym("font"), [Sym("size"), sz, sz]]
+
+
+def label_len(text):
+    return len(text) * 1.05 + 1.0
+
+
+def label_dir_props(d):
+    # outward direction -> (angle, justify)
+    return {(1, 0): (0, "left"), (-1, 0): (180, "right"), (0, -1): (90, "left"), (0, 1): (270, "right")}[d]
+
+
+class Placed:
+    def __init__(self, comp, sdef):
+        self.c, self.s = comp, sdef
+        self.rot = comp.get("rot", 0)
+        self.x = self.y = 0.0
+        self.local_bbox()
+
+    def pin_geom(self, X=0, Y=0):
+        out = []
+        for p in self.s.pins:
+            px, py = symlib.xform(p.x, p.y, X, Y, self.rot)
+            d = symlib.outward(p.ang, self.rot)
+            out.append((p, px, py, d))
+        return out
+
+    def local_bbox(self):
+        x0, y0, x1, y1 = self.s.bbox
+        pts = [symlib.xform(x, y, 0, 0, self.rot) for x, y in ((x0, y0), (x1, y1), (x0, y1), (x1, y0))]
+        xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+        bx0, by0, bx1, by1 = min(xs), min(ys), max(xs), max(ys)
+        self.body = (bx0, by0, bx1, by1)
+        for p, px, py, d in self.pin_geom():
+            net = self.c["pins"].get(p.num)
+            ext = STUB + (label_len(net) if net else 1.0)
+            ex, ey = px + d[0] * ext, py + d[1] * ext
+            half = 1.0
+            bx0 = min(bx0, ex, px - half if d[1] else bx0); bx1 = max(bx1, ex, px + half if d[1] else bx1)
+            by0 = min(by0, ey, py - half if d[0] else by0); by1 = max(by1, ey, py + half if d[0] else by1)
+        # room for reference / value text (value centred under the symbol)
+        half = len(self.c.get("value", "")) * 0.6
+        if len(self.s.pins) == 2 and self.body[3] - self.body[1] > self.body[2] - self.body[0]:
+            bx1 = max(bx1, self.body[2] + 1 + 2 * half + 1)
+        else:
+            bx0, bx1 = min(bx0, -half), max(bx1, half)
+        self.bbox = (bx0 - 1, by0 - 4.5, bx1 + 1, by1 + 4.5)
+
+
+def build():
+    lib = symlib.load(f"lib/{LIBNAME}.kicad_sym")
+    blocks = {}
+    for c in design.COMPONENTS:
+        blocks.setdefault(c["block"], []).append(Placed(c, lib[c["sym"]]))
+    flags = {}
+    for net, blk in design.POWER_FLAGS:
+        flags.setdefault(blk, []).append(net)
+
+    paper, title = "A3", "Pico USB host carrier"
+    frames = {"in": (16, 15, 96, 110), "reg": (116, 15, 168, 110), "pico": (16, 130, 96, 90), "rows": (116, 130, 168, 90)}
+    missing = set(blocks) - set(frames)
+    assert not missing, missing
+    order_hint = {}
+    items = []  # sexp items for the sheet
+    wires, labels, ncs = [], [], []
+    used_syms = {}
+
+    for blk, (fx, fy, fw, fh) in frames.items():
+        parts = blocks.get(blk, [])
+        # parts with more than two pins first, then by name; everything else stands to the right of a very tall one
+        two = lambda p: len(p.s.pins) <= 2
+        parts.sort(key=lambda p: (two(p), re.sub(r"\d", "", p.c["ref"]) if two(p) else "", int(re.sub(r"\D", "", p.c["ref"]))))
+        parts.sort(key=lambda p: p.bbox[3] - p.bbox[1] < 60)
+        left, cx, cy, rowh, small = fx + 4, fx + 4, fy + 10, 0, False
+        for p in parts:
+            w = p.bbox[2] - p.bbox[0]; h = p.bbox[3] - p.bbox[1]
+            if cx > left and (cx + w > fx + fw - 2 or two(p) and not small):
+                cx, cy, rowh = left, cy + rowh + 3, 0
+            small = two(p)
+            p.x = snap(cx - p.bbox[0]); p.y = snap(cy - p.bbox[1])
+            cx += w + 4
+            rowh = max(rowh, h)
+            if h >= 60:
+                left, rowh = cx + 6, 0; cx = left
+        if cy + rowh > fy + fh:
+            print(f"WARNING block {blk} overflows frame by {cy + rowh - fy - fh:.1f} mm")
+        # power flags
+        fl = flags.get(blk, [])
+        for i, net in enumerate(fl):
+            px = snap(fx + 8 + i * 30); py = snap(fy + fh - 10)
+            items.append(("flag", net, px, py, blk, i))
+        # frame + title
+        items.append(("frame", blk, fx, fy, fw, fh))
+
+    sch = [Sym("kicad_sch"), [Sym("version"), 20250610], [Sym("generator"), "eeschema"],
+           [Sym("generator_version"), "10.0"], [Sym("uuid"), ROOT], [Sym("paper"), paper],
+           [Sym("title_block"), [Sym("title"), title], [Sym("date"), "2026-12-31"],
+            [Sym("rev"), "B"], [Sym("comment"), 1, "Labelled flat schematic: nets connect by label name"],
+            [Sym("comment"), 2, "Generated by tools/gen_sch.py from tools/design.py"]]]
+    libsyms = [Sym("lib_symbols")]
+    body = []
+
+    def use_sym(name):
+        if name not in used_syms:
+            s = copy.deepcopy(lib[name].sexp)
+            s[1] = f"{LIBNAME}:{name}"
+            used_syms[name] = s
+            libsyms.append(s)
+
+    def prop(key, val, x, y, hide=False, ang=0, justify=None):
+        e = [Sym("property"), key, val, [Sym("at"), x, y, ang]]
+        if hide:
+            e.append([Sym("hide"), Sym("yes")])
+        eff = [Sym("effects"), font()]
+        if justify:
+            eff.append([Sym("justify"), Sym(justify)])
+        e.append(eff)
+        return e
+
+    def wire(x1, y1, x2, y2):
+        body.append([Sym("wire"), [Sym("pts"), [Sym("xy"), x1, y1], [Sym("xy"), x2, y2]],
+                     [Sym("stroke"), [Sym("width"), 0], [Sym("type"), Sym("default")]],
+                     [Sym("uuid"), uid("w", x1, y1, x2, y2)]])
+
+    def label(net, x, y, d):
+        ang, just = label_dir_props(d)
+        body.append([Sym("label"), net, [Sym("at"), x, y, ang],
+                     [Sym("effects"), font(), [Sym("justify"), Sym(just), Sym("bottom")]],
+                     [Sym("uuid"), uid("l", net, x, y)]])
+
+    def place_symbol(name, ref, value, X, Y, rot, pins, fp="", lcsc="", in_bom=True, dnp=False,
+                     extra=(), power=False):
+        use_sym(name)
+        sd = lib[name]
+        x0, y0, x1, y1 = Placed({"pins": pins, "rot": rot}, sd).body
+        e = [Sym("symbol"), [Sym("lib_id"), f"{LIBNAME}:{name}"], [Sym("at"), X, Y, rot],
+             [Sym("unit"), 1], [Sym("exclude_from_sim"), Sym("no")],
+             [Sym("in_bom"), Sym("yes" if in_bom else "no")], [Sym("on_board"), Sym("yes")],
+             [Sym("dnp"), Sym("yes" if dnp else "no")], [Sym("uuid"), uid("sym", ref)]]
+        if len(sd.pins) == 2 and y1 - y0 > x1 - x0:                       # name and value beside upright two-pin parts
+            e.append(prop("Reference", ref, round(X + x1 + 1, 3), Y - 1.0, justify="left"))
+            e.append(prop("Value", value, round(X + x1 + 1, 3), Y + 1.0, justify="left"))
+        else:
+            e.append(prop("Reference", ref, X, round(Y + y0 - 1.5, 3), hide=power))
+            e.append(prop("Value", value, X, round(Y + y1 + 2.5, 3), hide=power))
+        e.append(prop("Footprint", fp, X, Y, hide=True))
+        e.append(prop("Datasheet", "", X, Y, hide=True))
+        e.append(prop("Description", "", X, Y, hide=True))
+        if lcsc is not None and not power:
+            e.append(prop("LCSC Part", lcsc, X, Y, hide=True))
+        for k, v in extra:
+            e.append(prop(k, v, X, Y, hide=True))
+        for p in sd.pins:
+            e.append([Sym("pin"), p.num, [Sym("uuid"), uid("pin", ref, p.num)]])
+        e.append([Sym("instances"), [Sym("project"), PROJECT,
+                  [Sym("path"), f"/{ROOT}", [Sym("reference"), ref], [Sym("unit"), 1]]]])
+        body.append(e)
+        # pin stubs + labels / no-connects
+        for p in sd.pins:
+            px, py = symlib.xform(p.x, p.y, X, Y, rot)
+            d = symlib.outward(p.ang, rot)
+            net = pins.get(p.num)
+            if net:
+                ex, ey = round(px + d[0] * STUB, 4), round(py + d[1] * STUB, 4)
+                wire(px, py, ex, ey)
+                label(net, ex, ey, d)
+            else:
+                body.append([Sym("no_connect"), [Sym("at"), px, py], [Sym("uuid"), uid("nc", ref, p.num)]])
+
+    for blk in frames:
+        for p in blocks.get(blk, []):
+            c = p.c
+            fp = c["fp"] or [x for x in findall(lib[c["sym"]].sexp, "property") if x[1] == "Footprint"][0][2]
+            extra = [("MPN", c["mpn"])] if c.get("mpn") else []
+            place_symbol(c["sym"], c["ref"], c["value"], p.x, p.y, p.rot, c["pins"], fp=fp,
+                         lcsc=c["lcsc"], in_bom=c["bom"], dnp=c["dnp"], extra=extra)
+
+    nflag = 0
+    for it in items:
+        if it[0] == "flag":
+            _, net, px, py, blk, i = it
+            nflag += 1
+            place_symbol("PWR_FLAG", f"#FLG{nflag:02d}", "PWR_FLAG", px, py, 0, {"1": net}, lcsc=None,
+                         in_bom=False, power=True)
+        elif it[0] == "frame":
+            _, blk, fx, fy, fw, fh = it
+            body.append([Sym("rectangle"), [Sym("start"), fx, fy], [Sym("end"), fx + fw, fy + fh],
+                         [Sym("stroke"), [Sym("width"), 0.254], [Sym("type"), Sym("dash")]],
+                         [Sym("fill"), [Sym("type"), Sym("none")]], [Sym("uuid"), uid("frame", blk)]])
+            body.append([Sym("text"), design.BLOCK_TITLES[blk], [Sym("exclude_from_sim"), Sym("no")],
+                         [Sym("at"), fx + 2, fy + 5, 0],
+                         [Sym("effects"), [Sym("font"), [Sym("size"), 2.54, 2.54], [Sym("thickness"), 0.4],
+                                           [Sym("bold"), Sym("yes")]], [Sym("justify"), Sym("left"), Sym("bottom")]],
+                         [Sym("uuid"), uid("title", blk)]])
+
+    sch.append(libsyms)
+    sch += body
+    sch.append([Sym("sheet_instances"), [Sym("path"), "/", [Sym("page"), "1"]]])
+    sch.append([Sym("embedded_fonts"), Sym("no")])
+    open(f"{PROJECT}.kicad_sch", "w").write(dumps(sch) + "\n")
+    print("wrote", f"{PROJECT}.kicad_sch", len(design.COMPONENTS), "components")
+
+
+if __name__ == "__main__":
+    build()
